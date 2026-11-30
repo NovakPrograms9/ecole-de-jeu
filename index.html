@@ -694,7 +694,6 @@ function vTaller(){
   h+='<div class="grid2"><div class="card"><h2>Datos del taller</h2><form id="tForm" class="list" style="gap:12px"><div class="field"><label for="tN">Nombre</label><input type="text" id="tN" value="'+esc(t.name)+'" required></div><div class="field"><label for="tS">Espacio</label><input type="text" id="tS" value="'+esc(t.sala)+'"></div>'+
     '<label class="row" style="gap:8px;font-weight:700"><input type="checkbox" id="tAlt"'+(t.parts?' checked':'')+' style="width:20px;height:20px"> Alterna contenido por día</label>'+
     '<div class="row"><div class="field" style="flex:1;min-width:150px"><label for="tPA">Lunes y martes</label><input type="text" id="tPA" value="'+esc(t.parts?t.parts[0]:t.name)+'"></div><div class="field" style="flex:1;min-width:150px"><label for="tPB">Jueves y viernes</label><input type="text" id="tPB" value="'+esc(t.parts?t.parts[1]:t.name)+'"></div></div>'+
-    '<div class="row"><div class="field" style="flex:1;min-width:150px"><label for="tTA">Qué traer (lun y mar)</label><input type="text" id="tTA" value="'+esc(t.traer[0]||"")+'" placeholder="Nada especial"></div><div class="field" style="flex:1;min-width:150px"><label for="tTB">Qué traer (jue y vie)</label><input type="text" id="tTB" value="'+esc(t.traer[1]||"")+'" placeholder="Nada especial"></div></div>'+
     '<div class="row"><button class="btn primary" type="submit">Guardar datos</button><button class="btn" type="button" data-a="treset">Volver a los valores iniciales</button></div></form></div>';
   h+='<div class="card"><h2>Monitores</h2>'+monBlock(t)+''+
     '<h2 style="margin-top:8px">Notas del taller</h2><textarea id="tNote" placeholder="Observaciones, acuerdos, ideas para la muestra final">'+esc((S.tnotes||{})[t.id]||"")+'</textarea><div class="row"><button class="btn small" data-a="tnote">Guardar notas</button></div></div></div>';
@@ -791,8 +790,6 @@ function vMiHijo(){
   var h=top("Mi hijo","Vista de familia")+(S.user?'<div hidden>':'<div class="card">')+'<div class="field"><label for="fk">Demo: elige la familia</label><select id="fk" data-c="famKid">'+KIDS.map(function(x){return '<option value="'+x.id+'"'+(x.id===k.id?" selected":"")+'>'+esc(x.name)+' ('+GROUPS[x.g].name+')</option>';}).join("")+'</select></div></div>';
   h+='<div class="card"><p class="kidname">'+esc(k.name)+'</p><p>Grupo <b>'+GROUPS[gi].name+'</b> · '+GROUPS[gi].lvl+'</p></div>';
   var fu0=famUnseen();if(fu0.length)h+='<div class="card notif" role="status"><h2>🔔 '+(fu0.length===1?'Tienes un aviso nuevo':'Tienes '+fu0.length+' avisos nuevos')+'</h2><div class="list" style="gap:10px">'+fu0.map(famAvisoCard).join("")+'</div></div>';
-  var tr=[];for(var m=0;m<3;m++){var x=traerFor(tallerAt(gi,nd,m),nd);if(x&&tr.indexOf(x)<0)tr.push(x);}
-  h+='<div class="card t-art" style="border:0"><h2>Qué traer el '+DAYS[nd].name.toLowerCase()+'</h2><p>Colación y botella de agua'+(tr.length?', '+tr.join(", "):'')+'.</p></div>';
   h+='<div class="card"><h2>Horario de '+esc(k.name.split(" ")[0])+'</h2><p class="muted" style="margin:0">Grupo '+GROUPS[gi].name+' · cada día pasa por 3 talleres</p><div class="scroll"><div class="week"><div></div>'+MODS.map(function(mm){return '<div class="muted" style="font-weight:800">'+mm.h+'</div>';}).join("");
   DAYS.forEach(function(d,di){h+='<div style="font-weight:800;align-self:center">'+d.name+'</div>';for(var m=0;m<3;m++){var t=tallerAt(gi,di,m);h+='<div class="cell t-'+t.id+'"><b style="font-size:16px">'+partName(t,di)+'</b><span>'+t.sala+'</span><span class="prof">👤 '+esc(monNameDay(t,di)||"Por definir")+'</span></div>';}});
   h+='</div></div><p class="muted">Jornada de 13:00 a 16:00: almuerzo, momento de calma, 3 talleres y salida.</p></div>';
@@ -917,7 +914,7 @@ function renderApp(){
   if(tf)tf.addEventListener("submit",function(e){e.preventDefault();var nm=document.getElementById("tN").value.trim();if(!nm){toast("El taller necesita un nombre.");return;}
     var alt=document.getElementById("tAlt").checked,pa=document.getElementById("tPA").value.trim(),pb=document.getElementById("tPB").value.trim();
     if(alt&&(!pa||!pb)){toast("Escribe las dos partes del taller.");return;}
-    S.tx[S.tsel]={name:nm,sala:document.getElementById("tS").value.trim()||"Por definir",parts:alt?[pa,pb]:null,traer:[document.getElementById("tTA").value.trim()||null,document.getElementById("tTB").value.trim()||null]};
+    S.tx[S.tsel]={name:nm,sala:document.getElementById("tS").value.trim()||"Por definir",parts:alt?[pa,pb]:null,traer:(TALLERES.filter(function(x){return x.id===S.tsel;})[0]||{traer:[null,null]}).traer};
     save();render();toast("Datos del taller guardados.");});
   var ef=document.getElementById("earlyForm");
   if(ef)ef.addEventListener("submit",function(e){e.preventDefault();var k=kidById(document.getElementById("rk").value),w=document.getElementById("rw").value;if(!k||w===""){toast("Elige el niño y quién lo retira.");return;}
