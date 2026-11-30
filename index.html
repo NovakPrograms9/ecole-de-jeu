@@ -197,6 +197,7 @@ h1{font-size:26px;letter-spacing:-.01em}
 select,input[type=text],input[type=date],input[type=email],input[type=month],input[type=password],textarea{border-radius:4px!important}
 .cell,.tname{border-radius:4px!important}
 .cell b{font-family:var(--display);font-weight:600}
+.printonly,.printonly-i{display:none}@media print{.printonly{display:table-cell!important}.printonly-i{display:inline!important}}
 .analisis h3{margin:12px 0 6px;font-size:16px}@media print{.analisis{break-inside:avoid}}
 .notif{border-radius:6px;border-width:1px!important;border-left-width:5px!important}
 .chips button{border-radius:4px!important}
@@ -796,10 +797,10 @@ function monAttCard(){
   return h;}
 function monHoursCard(){
   var ym=S.eqMes||todayISO().slice(0,7),ms=allMons(),nd=monthDays(ym).length,vh=valorHora();
-  var tot=0,tp=0,rows=ms.map(function(o){var x=monHours(o.m,ym,o.t),mp=monPart(o.t,o.m),pay=Math.round(x.h*vh);tot+=x.h;tp+=pay;return '<tr><td>'+esc(o.m.name)+'</td><td>'+o.t.name+(mp<0?'':'<span class="muted" style="display:block;font-size:12px">Solo '+esc(o.t.parts[mp])+'</span>')+'</td><td>'+x.d+'</td><td>'+x.a+'</td><td><b>'+x.h+' h</b></td><td>'+fmtCLP(pay)+'</td></tr>';}).join("");
+  var tot=0,tp=0,rows=ms.map(function(o){var x=monHours(o.m,ym,o.t),mp=monPart(o.t,o.m),pay=Math.round(x.h*vh);tot+=x.h;tp+=pay;return '<tr><td>'+esc(o.m.name)+'</td><td>'+o.t.name+(mp<0?'':'<span class="muted" style="display:block;font-size:12px">Solo '+esc(o.t.parts[mp])+'</span>')+'</td><td>'+x.d+'</td><td>'+x.a+'</td><td><b>'+x.h+' h</b></td><td class="printonly">'+fmtCLP(pay)+'</td></tr>';}).join("");
   return '<div class="card"><div class="row between"><h2>Horas del mes</h2><div class="row noprint" style="gap:6px"><button class="btn small" data-a="xls" data-v="horas">⬇ Excel</button><button class="btn small" data-a="print">🖨 Imprimir o PDF</button></div></div><p class="muted">'+nd+' días de École de Jeu hasta hoy. Cada monitor suma solo los días de la parte que hace.</p>'+
-  '<div class="row noprint" style="gap:10px;align-items:flex-end"><div class="field" style="width:170px"><label for="eqm">Mes</label><input type="month" id="eqm" data-c="eqMes" value="'+ym+'"></div><div class="field" style="width:150px"><label for="eqh">Horas por día</label><input type="number" step="0.5" min="0.5" id="eqh" value="'+monH()+'"></div><div class="field" style="width:160px"><label for="eqv">Valor hora ($)</label><input type="number" min="0" step="100" id="eqv" value="'+vh+'"></div><span class="muted" style="padding-bottom:10px">Horario por confirmar</span></div>'+
-  '<div class="scroll" style="margin-top:10px"><table><thead><tr><th>Monitor</th><th>Taller</th><th>Días</th><th>Ausencias</th><th>Horas</th><th>A pagar</th></tr></thead><tbody>'+rows+'<tr><td colspan="4"><b>Total</b> · valor hora '+fmtCLP(vh)+'</td><td><b>'+tot+' h</b></td><td><b>'+fmtCLP(tp)+'</b></td></tr></tbody></table></div></div>';}
+  '<div class="row noprint" style="gap:10px;align-items:flex-end"><div class="field" style="width:170px"><label for="eqm">Mes</label><input type="month" id="eqm" data-c="eqMes" value="'+ym+'"></div><div class="field" style="width:150px"><label for="eqh">Horas por día</label><input type="number" step="0.5" min="0.5" id="eqh" value="'+monH()+'"></div><span class="muted" style="padding-bottom:10px">Horario por confirmar</span></div>'+
+  '<div class="scroll" style="margin-top:10px"><table><thead><tr><th>Monitor</th><th>Taller</th><th>Días</th><th>Ausencias</th><th>Horas</th><th class="printonly">A pagar</th></tr></thead><tbody>'+rows+'<tr><td colspan="4"><b>Total</b><span class="printonly-i"> · valor hora '+fmtCLP(vh)+'</span></td><td><b>'+tot+' h</b></td><td class="printonly"><b>'+fmtCLP(tp)+'</b></td></tr></tbody></table></div></div>';}
 function vEquipo(){
   var n=TALLERES.reduce(function(acc,t){return acc+mons(t).length;},0);
   return top("Equipo",n+" monitores inscritos · 2 o 3 por taller, con apoyo de las ASEM")+'<div class="grid3">'+TALLERES.map(function(t){var m=S.monitors[t.id]||{};
@@ -1045,7 +1046,7 @@ function renderApp(){
     var d=document.getElementById("fpD").value;if(!schoolDay(d)){toast("Ese día no hay École de Jeu. Elige lunes, martes, jueves o viernes sin feriado.");return;}
     var r={id:Date.now(),status:"pend",kid:k.id,src:"fam",ok:true,time:g("fpH"),by:g("fpN"),rel:g("fpR"),tel:g("fpT"),motivo:g("fpM"),reg:g("fpS")+" (familia)"};
     S.early[d]=S.early[d]||[];S.early[d].unshift(r);save();render();toast("Aviso enviado. El coordinador lo revisará y te confirmará.");});
-  ["eqh","eqv"].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener("change",function(){if(id==="eqh")S.monH=el.value;else S.valorH=el.value;save();render();toast(id==="eqh"?"Horas por día actualizadas.":"Valor hora actualizado.");});});
+  ["eqh"].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener("change",function(){if(id==="eqh")S.monH=el.value;else S.valorH=el.value;save();render();toast(id==="eqh"?"Horas por día actualizadas.":"Valor hora actualizado.");});});
   var mdf=document.getElementById("medForm");
   if(mdf)mdf.addEventListener("submit",function(e){e.preventDefault();var k=kidById(S.medEdit);if(k){k.med=document.getElementById("mdT").value.trim();}S.medEdit=null;save();render();toast("Ficha importante guardada.");});
   var af=document.getElementById("autForm");
