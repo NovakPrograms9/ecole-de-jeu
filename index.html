@@ -272,7 +272,7 @@ var startDay=({1:0,2:1,4:2,5:3})[dow];
 var S={wk:0,cal:{"2026-12-08":{tipo:"Feriado",nota:"Inmaculada Concepción"},"2026-12-25":{tipo:"Feriado",nota:"Navidad"}},abs:{},absN:[],sal:{},monAbs:{},role:"coord",view:"inicio",day:startDay===undefined?2:startDay,hview:"dia",hgroup:0,htaller:0,agroup:0,kidQ:"",kidG:-1,kidSel:null,sgroup:0,monT:0,famKid:"k3",
   att:{},taken:{},out:{},
   avisos:[
-    {id:1,title:"Botas y parka para el jueves",text:"Este jueves Pequeños Exploradores trabaja en el patio. Por favor enviar botas y parka marcadas con el nombre.",dest:"all",tipo:"Qué traer",when:"2026-11-19",date:"16 nov",reads:71},
+    {id:1,title:"Botas y parka",text:"Pequeños Exploradores trabaja en el patio. Por favor enviar botas y parka marcadas con el nombre.",dest:"all",tipo:"Qué traer",when:"2026-11-19",date:"16 nov",reads:71},
     {id:2,title:"Bienvenida a la École de Jeu 2027",text:"Les damos la bienvenida a la École de Jeu. Cada día su hijo o hija participa en 3 talleres. Revisen aquí el horario de su hijo y los avisos de cada semana.",dest:"all",tipo:"General",date:"11 nov",reads:94},
     {id:5,title:"Materiales para la muestra",text:"Por favor revisa qué materiales te faltan para los títeres de la muestra final y avísame antes del viernes.",dest:"tal:art",tipo:"Interno",when:"2026-11-27",date:"hoy",reads:0},
     {id:4,title:"Planificación pendiente",text:"Te falta subir la planificación de esta semana. ¿La puedes cargar hoy?",dest:"per:psi|0",tipo:"Interno",when:"2026-11-24",date:"hoy",reads:0,readBy:{psi:true}},
@@ -322,14 +322,15 @@ S.att[seedDay]={k4:false,k22:false,k41:false,k77:false};
 S.taken[seedDay]={0:true,1:true,2:true,4:true,5:true};
 S.props=[{id:501,tid:"art",by:"Tomás Fuentes",title:"Ropa vieja para pintar",tipo:"Qué traer",text:"La próxima semana en Arte pintamos con témpera. Por favor enviar una polera vieja o delantal marcado con el nombre.",dest:"all",when:dateOf(1,1),status:"pend",at:"hoy, 10:15"}];
 S.monAbs[dateOf(1,-1)]={"tomas.fuentes@gmail.com":true};S.monAbs[dateOf(3,-2)]={"camila.rojas@gmail.com":true};
-try{var sv=JSON.parse(localStorage.getItem("edj-proto-v19")||"null");if(sv){for(var key in sv){S[key]=sv[key];}}}catch(e){}
+try{var sv=JSON.parse(localStorage.getItem("edj-proto-v21")||"null");if(sv){for(var key in sv){S[key]=sv[key];}}}catch(e){}
 if(!S.kids||!S.kids.length)S.kids=KIDS;KIDS=S.kids;
 if(!S.coordP)S.coordP={name:"Nicolás Novakovic Pinochet",email:"nicolas.novakovic@gmail.com",tel:"",cargo:"Coordinador École de Jeu",photo:""};
 if(!S.dirUsers)S.dirUsers=[{name:"Dirección Lycée Claude Gay",email:"direccion.ejemplo@gmail.com"}];
 if(!S.famUsers){S.famUsers=KIDS.filter(function(k){return k.aut&&k.aut[0];}).map(function(k,i){return {id:"f"+i,kid:k.id,name:k.aut[0].name,rel:k.aut[0].rel,email:famEmail(k)};});S.famUsers.forEach(function(u){if(u.kid===S.famKid)u.pw=pwHash("ecole2027");});}
+S.avisos.forEach(function(a){if(a.id===1&&!S.whenSeed){a.when=stepSchool(todayISO(),1);}});S.whenSeed=1;
 if(!S.seenSeed){S.seenSeed=1;S.avisos.forEach(function(a){if(isStaff(a.dest))return;var rc=famRecips(a),fr=a.id===2?0.85:a.id===1?0.6:0;rc.forEach(function(u,i){if(u.pw)return;if((i*37%100)/100<fr){a.seen=a.seen||{};a.seen[u.email]=a.id===2?"12 nov":"17 nov";u.pw=u.pw||pwHash("demo"+i);}});});}
 S.modal=null;
-function save(){try{localStorage.setItem("edj-proto-v19",JSON.stringify(S));}catch(e){}}
+function save(){try{localStorage.setItem("edj-proto-v21",JSON.stringify(S));}catch(e){}}
 
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function dk(){return dateOf(S.day,S.wk||0);}
@@ -611,7 +612,8 @@ function whenLabel(a){
   var p=a.when.split("-");var d=new Date(+p[0],+p[1]-1,+p[2]);
   var dn=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"][d.getDay()];
   var mn=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][d.getMonth()];
-  return dn+" "+d.getDate()+" de "+mn;
+  var rel=a.when===todayISO()?" (hoy)":a.when===isoOf(new Date(Date.now()+864e5))?" (mañana)":"";
+  return dn+" "+d.getDate()+" de "+mn+rel;
 }
 function greet(a){
   if(a.dest.indexOf("per:")===0){var pm=perMon(a.dest);return "Estimado/a "+(pm&&pm.m?pm.m.name.split(" ")[0]:"")+":";}
@@ -630,6 +632,8 @@ function mailHref(a){
 }
 function forKid(a,k){return a.dest==="all"||a.dest===GROUPS[k.g].id||a.dest==="lvl:"+GROUPS[k.g].lvl;}
 function famRecips(a){if(isStaff(a.dest))return [];return (S.famUsers||[]).filter(function(u){var k=kidById(u.kid);return k&&forKid(a,k);});}
+function stepSchool(iso,dir){var d=parseIso(iso);for(var i=0;i<10;i++){d.setDate(d.getDate()+dir);var x=isoOf(d);if(schoolDay(x))return x;}return iso;}
+function famPinned(){if(S.role!=="fam")return [];var k=famKid(),t=todayISO();return S.avisos.filter(function(a){return !isStaff(a.dest)&&forKid(a,k)&&a.when&&a.when>=t&&stepSchool(a.when,-1)<=t;}).sort(function(a,b){return a.when<b.when?-1:1;});}
 function famUnseen(){if(S.role!=="fam"||!S.user)return [];var k=famKid();return S.avisos.filter(function(a){return !isStaff(a.dest)&&forKid(a,k)&&!((a.seen||{})[S.user.email]);});}
 function avTitle(a){return (a.tipo==="Qué traer"?'<span style="display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#B26A00;font-weight:800">Qué traer</span>':a.tipo==="Urgente"?'<span style="display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#C0392B;font-weight:800">⚠ Urgente</span>':'')+'<b>'+esc(a.title)+'</b>';}
 function famAvisoCard(a){var sn=(a.seen||{})[S.user&&S.user.email];return '<div class="aviso"'+(a.tipo==="Qué traer"?' style="border-left:4px solid #E0A100"':'')+'><div class="row between"><div>'+avTitle(a)+'</div>'+(sn?'<span class="pill p-ok">✓ Visto '+esc(sn)+'</span>':'<button class="btn small primary" data-a="famSeen" data-v="'+a.id+'">✓ Visto</button>')+'</div>'+(a.when?'<p class="meta" style="font-weight:700;color:var(--ink)">📅 Para el '+whenLabel(a)+'</p>':'')+'<p class="meta">'+a.date+'</p><p>'+esc(a.text)+'</p></div>';}
@@ -789,7 +793,9 @@ function vMiHijo(){
   var nd=(S.day+1)%4;
   var h=top("Mi hijo","Vista de familia")+(S.user?'<div hidden>':'<div class="card">')+'<div class="field"><label for="fk">Demo: elige la familia</label><select id="fk" data-c="famKid">'+KIDS.map(function(x){return '<option value="'+x.id+'"'+(x.id===k.id?" selected":"")+'>'+esc(x.name)+' ('+GROUPS[x.g].name+')</option>';}).join("")+'</select></div></div>';
   h+='<div class="card"><p class="kidname">'+esc(k.name)+'</p><p>Grupo <b>'+GROUPS[gi].name+'</b> · '+GROUPS[gi].lvl+'</p></div>';
-  var fu0=famUnseen();if(fu0.length)h+='<div class="card notif" role="status"><h2>🔔 '+(fu0.length===1?'Tienes un aviso nuevo':'Tienes '+fu0.length+' avisos nuevos')+'</h2><div class="list" style="gap:10px">'+fu0.map(famAvisoCard).join("")+'</div></div>';
+  var pin=famPinned(),pinIds=pin.map(function(a){return a.id;});
+  if(pin.length)h+='<div class="card" style="border:2px solid #E0A100" role="status"><h2>📌 Para '+(pin.every(function(a){return a.when===todayISO();})?'hoy':pin.every(function(a){return a.when>todayISO();})?(stepSchool(todayISO(),1)===pin[0].when?'mañana':'los próximos días'):'hoy y mañana')+'</h2><div class="list" style="gap:10px">'+pin.map(famAvisoCard).join("")+'</div></div>';
+  var fu0=famUnseen().filter(function(a){return pinIds.indexOf(a.id)<0;});if(fu0.length)h+='<div class="card notif" role="status"><h2>🔔 '+(fu0.length===1?'Tienes un aviso nuevo':'Tienes '+fu0.length+' avisos nuevos')+'</h2><div class="list" style="gap:10px">'+fu0.map(famAvisoCard).join("")+'</div></div>';
   h+='<div class="card"><h2>Horario de '+esc(k.name.split(" ")[0])+'</h2><p class="muted" style="margin:0">Grupo '+GROUPS[gi].name+' · cada día pasa por 3 talleres</p><div class="scroll"><div class="week"><div></div>'+MODS.map(function(mm){return '<div class="muted" style="font-weight:800">'+mm.h+'</div>';}).join("");
   DAYS.forEach(function(d,di){h+='<div style="font-weight:800;align-self:center">'+d.name+'</div>';for(var m=0;m<3;m++){var t=tallerAt(gi,di,m);h+='<div class="cell t-'+t.id+'"><b style="font-size:16px">'+partName(t,di)+'</b><span>'+t.sala+'</span><span class="prof">👤 '+esc(monNameDay(t,di)||"Por definir")+'</span></div>';}});
   h+='</div></div><p class="muted">Jornada de 13:00 a 16:00: almuerzo, momento de calma, 3 talleres y salida.</p></div>';
@@ -1091,7 +1097,7 @@ document.addEventListener("click",function(e){
     return;
   }
   else if(a==="toast"){toast(v);return;}
-  else if(a==="reset"){try{localStorage.removeItem("edj-proto-v19");}catch(err){}location.reload();return;}
+  else if(a==="reset"){try{localStorage.removeItem("edj-proto-v21");}catch(err){}location.reload();return;}
   save();render();
 });
 document.addEventListener("change",function(e){
