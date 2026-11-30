@@ -322,15 +322,15 @@ S.att[seedDay]={k4:false,k22:false,k41:false,k77:false};
 S.taken[seedDay]={0:true,1:true,2:true,4:true,5:true};
 S.props=[{id:501,tid:"art",by:"Tomás Fuentes",title:"Ropa vieja para pintar",tipo:"Qué traer",text:"La próxima semana en Arte pintamos con témpera. Por favor enviar una polera vieja o delantal marcado con el nombre.",dest:"all",when:dateOf(1,1),status:"pend",at:"hoy, 10:15"}];
 S.monAbs[dateOf(1,-1)]={"tomas.fuentes@gmail.com":true};S.monAbs[dateOf(3,-2)]={"camila.rojas@gmail.com":true};
-try{var sv=JSON.parse(localStorage.getItem("edj-proto-v21")||"null");if(sv){for(var key in sv){S[key]=sv[key];}}}catch(e){}
+try{var sv=JSON.parse(localStorage.getItem("edj-proto-v22")||"null");if(sv){for(var key in sv){S[key]=sv[key];}}}catch(e){}
 if(!S.kids||!S.kids.length)S.kids=KIDS;KIDS=S.kids;
 if(!S.coordP)S.coordP={name:"Nicolás Novakovic Pinochet",email:"nicolas.novakovic@gmail.com",tel:"",cargo:"Coordinador École de Jeu",photo:""};
 if(!S.dirUsers)S.dirUsers=[{name:"Dirección Lycée Claude Gay",email:"direccion.ejemplo@gmail.com"}];
 if(!S.famUsers){S.famUsers=KIDS.filter(function(k){return k.aut&&k.aut[0];}).map(function(k,i){return {id:"f"+i,kid:k.id,name:k.aut[0].name,rel:k.aut[0].rel,email:famEmail(k)};});S.famUsers.forEach(function(u){if(u.kid===S.famKid)u.pw=pwHash("ecole2027");});}
-S.avisos.forEach(function(a){if(a.id===1&&!S.whenSeed){a.when=stepSchool(todayISO(),1);}});S.whenSeed=1;
+S.avisos.forEach(function(a){if((a.id===1||a.id===5)&&!S.whenSeed){a.when=stepSchool(todayISO(),1);}});S.whenSeed=1;
 if(!S.seenSeed){S.seenSeed=1;S.avisos.forEach(function(a){if(isStaff(a.dest))return;var rc=famRecips(a),fr=a.id===2?0.85:a.id===1?0.6:0;rc.forEach(function(u,i){if(u.pw)return;if((i*37%100)/100<fr){a.seen=a.seen||{};a.seen[u.email]=a.id===2?"12 nov":"17 nov";u.pw=u.pw||pwHash("demo"+i);}});});}
 S.modal=null;
-function save(){try{localStorage.setItem("edj-proto-v21",JSON.stringify(S));}catch(e){}}
+function save(){try{localStorage.setItem("edj-proto-v22",JSON.stringify(S));}catch(e){}}
 
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function dk(){return dateOf(S.day,S.wk||0);}
@@ -758,6 +758,9 @@ function modalHtml(){
   return '<div class="modal-bg" data-a="close"><div class="modal" role="dialog" aria-modal="true" aria-label="Detalle"><button class="x" data-a="close" aria-label="Cerrar">×</button>'+body+'</div></div>';
 }
 /* ---------- Monitor ---------- */
+function monFor(a,t){return a.dest==="mon"||a.dest==="tal:"+t.id||a.dest.indexOf("per:"+t.id+"|")===0;}
+function monPinned(t){var td=todayISO();return S.avisos.filter(function(a){return monFor(a,t)&&a.when&&a.when>=td&&stepSchool(a.when,-1)<=td;}).sort(function(a,b){return a.when<b.when?-1:1;});}
+function monAvItem(a,t){var rd=a.readBy&&a.readBy[t.id];return '<div class="alert info"'+(a.tipo==="Qué traer"?' style="border-left:4px solid #E0A100"':'')+'><span>'+avTitle(a)+(a.when?' · 📅 '+whenLabel(a):'')+(a.dest.indexOf("per:")===0?' · <i>personal</i>':'')+'</span><span>'+esc(a.text)+'</span><div class="row">'+(rd?'<span class="pill p-ok">✓ Entendido</span>':'<button class="btn small primary" data-a="readAv" data-v="'+a.id+'|'+t.id+'">✓ Entendido</button>')+'</div></div>';}
 function monAvisos(t){return S.avisos.filter(function(a){return (a.dest==="mon"||a.dest==="tal:"+t.id||a.dest.indexOf("per:"+t.id+"|")===0)&&!(a.readBy&&a.readBy[t.id]);});}
 function vMiDia(){
   var ti=S.monT,t=TALLERES[ti];
@@ -770,7 +773,9 @@ function vMiDia(){
     else if(aph==="open")h+='<div class="card notif rec" role="alert"><h2>⏳ Pasa la asistencia de '+gn+'</h2><p style="margin:0">Tienes hasta las <b>'+ATT_TO+'</b>. Quedan <b>'+(hmMin(ATT_TO)-hmMin(nowHM()))+' min</b>.</p></div>';
     else h+='<div class="card notif" style="border-color:#C0392B;background:var(--bad-t)" role="alert"><h2>⏰ Asistencia atrasada · '+gn+'</h2><p style="margin:0">El plazo era las '+ATT_TO+'. El coordinador ya fue notificado'+(rem?' y te envió un recordatorio':'')+'. Pásala ahora.</p></div>';}
   var ma=monAvisos(t);
-  if(ma.length)h+='<div class="card notif pur" role="status"><h2>🔔 '+(ma.length===1?'Tienes un aviso nuevo':'Tienes '+ma.length+' avisos nuevos')+'</h2><div class="list" style="gap:8px">'+ma.map(function(a){return '<div class="alert info"><span><b>'+esc(a.title)+'</b>'+(a.when?' · 📅 '+whenLabel(a):'')+(a.dest.indexOf("per:")===0?' · <i>personal</i>':'')+'</span><span>'+esc(a.text)+'</span><div class="row"><button class="btn small primary" data-a="readAv" data-v="'+a.id+'|'+t.id+'">✓ Entendido</button></div></div>';}).join("")+'</div></div>';
+  var mp=monPinned(t),mpIds=mp.map(function(a){return a.id;});ma=ma.filter(function(a){return mpIds.indexOf(a.id)<0;});
+  if(mp.length)h+='<div class="card" style="border:2px solid #7B4FD0" role="status"><h2>📌 Para '+(mp.every(function(a){return a.when===todayISO();})?'hoy':mp.every(function(a){return a.when>todayISO();})&&stepSchool(todayISO(),1)===mp[0].when?'mañana':'los próximos días')+'</h2><div class="list" style="gap:8px">'+mp.map(function(a){return monAvItem(a,t);}).join("")+'</div></div>';
+  if(ma.length)h+='<div class="card notif pur" role="status"><h2>🔔 '+(ma.length===1?'Tienes un aviso nuevo':'Tienes '+ma.length+' avisos nuevos')+'</h2><div class="list" style="gap:8px">'+ma.map(function(a){return monAvItem(a,t);}).join("")+'</div></div>';
   h+='<div class="card t-'+t.id+'" style="border:0"><h2>'+(dk()===todayISO()?'Hoy':'Este día')+' en '+t.name+(t.parts?': '+partName(t,S.day):'')+'</h2><p>'+t.sala+'</p></div><div class="grid3">';
   for(var m=0;m<3;m++){var g=groupAt(ti,S.day,m),ks=kidsOf(g);h+='<div class="card"><p class="muted">'+MODS[m].n+' · '+MODS[m].h+'</p><p class="kidname">'+GROUPS[g].name+'</p><p class="muted">'+ks.filter(present).length+' presentes de '+ks.length+'</p>'+(m===0?'<button class="btn primary" data-a="go" data-v="asistencia">Tomar asistencia</button>':'<button class="btn small" data-a="monEarly" data-v="'+g+'">Registrar retiro anticipado</button>')+'</div>';}
   h+='</div>';
@@ -1097,7 +1102,7 @@ document.addEventListener("click",function(e){
     return;
   }
   else if(a==="toast"){toast(v);return;}
-  else if(a==="reset"){try{localStorage.removeItem("edj-proto-v21");}catch(err){}location.reload();return;}
+  else if(a==="reset"){try{localStorage.removeItem("edj-proto-v22");}catch(err){}location.reload();return;}
   save();render();
 });
 document.addEventListener("change",function(e){
