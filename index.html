@@ -197,6 +197,7 @@ h1{font-size:26px;letter-spacing:-.01em}
 select,input[type=text],input[type=date],input[type=email],input[type=month],input[type=password],textarea{border-radius:4px!important}
 .cell,.tname{border-radius:4px!important}
 .cell b{font-family:var(--display);font-weight:600}
+.analisis h3{margin:12px 0 6px;font-size:16px}@media print{.analisis{break-inside:avoid}}
 .notif{border-radius:6px;border-width:1px!important;border-left-width:5px!important}
 .chips button{border-radius:4px!important}
 .modal{border-radius:8px}
@@ -518,6 +519,47 @@ function hojaDeVida(k){
   h+='<div class="card"><h2>Registro del período</h2>'+(ev.length?'<div class="list" style="gap:6px;border-left:3px solid #E2DFEA;padding-left:12px">'+ev.map(function(e){return '<div><b>'+dayLabel(e.d)+(e.h?', '+esc(e.h):'')+'</b><span class="pill p-'+e.c+'" style="margin-left:6px">'+(e.c==="bad"?"Situación":e.c==="warn"?"Asistencia":"Registro")+'</span><p style="margin:2px 0 6px">'+esc(e.t)+'</p></div>';}).join("")+'</div>':'<p class="empty">Sin registros en el período: asistencia completa y sin situaciones.</p>')+'</div>';
   return h;
 }
+function rangeStats(ks,pred){var o={d:0,a:0};ks.forEach(function(k){Object.keys(S.taken||{}).forEach(function(iso){if(pred(iso)&&S.taken[iso][k.g]){o.d++;if((S.att[iso]||{})[k.id]===false)o.a++;}});});o.pct=o.d?Math.round((o.d-o.a)*100/o.d):null;return o;}
+function prevMonthKey(){var d=parseIso(todayISO());d.setDate(1);d.setMonth(d.getMonth()-1);return isoOf(d).slice(0,7);}
+function analisis(ks,ctx){
+  var o=sumStats(ks),META=85,li=[],rec=[],per=S.iper||"mes";
+  var pm=prevMonthKey(),prev=rangeStats(ks,function(iso){return iso.slice(0,7)===pm;});
+  if(o.pct===null)return '<div class="card analisis"><h2>Análisis completo</h2><p class="muted">Todavía no hay asistencia registrada en este período para analizar.</p></div>';
+  // 1 asistencia
+  var t='<b>Asistencia de '+o.pct+'%</b> ('+(o.d-o.a)+' de '+o.d+' asistencias esperadas). ';
+  t+=o.pct>=META?'Está sobre la meta de '+META+'%.':'Está <b>bajo la meta</b> de '+META+'%.';
+  if(per==="mes"&&prev.pct!==null){var df=o.pct-prev.pct;t+=' Respecto al mes anterior ('+prev.pct+'%) '+(df>0?'<b>subió '+df+' puntos</b>.':df<0?'<b>bajó '+(-df)+' puntos</b>.':'se mantuvo igual.');}
+  li.push(t);
+  // 2 avisadas
+  if(o.a){var pa=Math.round(o.av*100/o.a);li.push('De las <b>'+o.a+' inasistencias</b>, '+o.av+(o.av===1?' fue avisada':' fueron avisadas')+' por la familia ('+pa+'%) y <b>'+(o.a-o.av)+' sin aviso</b>.');if(pa<50)rec.push('Recordar a las familias que avisen las inasistencias desde el sistema (pestaña Inasistencias).');}
+  // 3 grupos (general / sección)
+  if(ctx.groups){var gs=ctx.groups.map(function(g){return {g:g,s:sumStats(kidsOf(g))};}).filter(function(x){return x.s.pct!==null;}).sort(function(a,b){return a.s.pct-b.s.pct;});
+    if(gs.length>1){li.push('Grupo con <b>mejor asistencia: '+GROUPS[gs[gs.length-1].g].name+'</b> ('+gs[gs.length-1].s.pct+'%). Grupo con <b>menor asistencia: '+GROUPS[gs[0].g].name+'</b> ('+gs[0].s.pct+'%).');if(gs[0].s.pct<META)rec.push('Revisar con los monitores de '+GROUPS[gs[0].g].name+' qué está pasando con las ausencias.');}}
+  // 4 día de la semana
+  var wd={};ks.forEach(function(k){Object.keys(S.taken||{}).forEach(function(iso){if(inPer(iso)&&S.taken[iso][k.g]&&(S.att[iso]||{})[k.id]===false){var di=dayIdx(iso);wd[di]=(wd[di]||0)+1;}});});
+  var wk=Object.keys(wd).sort(function(a,b){return wd[b]-wd[a];});if(wk.length&&wd[wk[0]]>1)li.push('El día con más ausencias es el <b>'+DAYS[+wk[0]].name.toLowerCase()+'</b> ('+wd[wk[0]]+').');
+  // 5 niños en alerta
+  var al=ks.map(function(k){return {k:k,x:kidStats(k)};}).filter(function(z){return z.x.d>=3&&z.x.pct<80;}).sort(function(a,b){return a.x.pct-b.x.pct;});
+  if(al.length){li.push('<b>'+al.length+' '+(al.length===1?'niño tiene':'niños tienen')+' asistencia bajo 80%</b>: '+al.slice(0,6).map(function(z){return esc(z.k.name)+' ('+z.x.pct+'%)';}).join(", ")+(al.length>6?' y '+(al.length-6)+' más':'')+'.');rec.push('Contactar a las familias de los niños con asistencia bajo 80% para conocer el motivo.');}
+  else li.push('Ningún niño tiene asistencia bajo 80%.');
+  // 6 retiros
+  if(o.r){var rk=ks.map(function(k){return {k:k,r:kidStats(k).r};}).filter(function(z){return z.r>=2;});li.push('Hubo <b>'+o.r+' retiros anticipados</b>'+(rk.length?'; '+rk.map(function(z){return esc(z.k.name)+' ('+z.r+')';}).join(", ")+' se retiraron 2 o más veces':'')+'.');if(rk.length)rec.push('Conversar con las familias que retiran seguido antes de las 16:00.');}
+  else li.push('No hubo retiros anticipados.');
+  // 7 situaciones
+  if(o.c.length){var m={};o.c.forEach(function(c){m[c.tipo]=(m[c.tipo]||0)+1;});var ab=o.c.filter(function(c){return !c.closed;}),pend=0;o.c.forEach(function(c){(c.acts||[]).forEach(function(a){if(!a.done)pend++;});});
+    li.push('Se registraron <b>'+o.c.length+' situaciones</b> ('+Object.keys(m).map(function(t){return m[t]+' de '+t.toLowerCase();}).join(", ")+'). '+(ab.length?'<b>'+ab.length+(ab.length===1?' sigue abierta':' siguen abiertas')+'</b>'+(pend?' con '+pend+(pend===1?' acción pendiente':' acciones pendientes'):'')+'.':'Todas están cerradas.'));
+    if(ab.length)rec.push(ab.length===1?'Cerrar el seguimiento de la situación abierta en Registro de conducta.':'Cerrar el seguimiento de las '+ab.length+' situaciones abiertas en Registro de conducta.');}
+  else li.push('No hay situaciones registradas en el período.');
+  if(!rec.length)rec.push('Mantener el trabajo actual: los indicadores están dentro de lo esperado.');
+  return '<div class="card analisis" style="border-left:5px solid var(--navy,#14284B)"><h2>Análisis completo</h2><p class="muted" style="margin-top:-4px">'+esc(ctx.title)+' · '+(per==="mes"?"este mes":"todo el año")+' · generado automáticamente con los datos del sistema</p><h3>Lo que muestran los datos</h3><ul style="margin:0 0 10px;padding-left:20px;line-height:1.6">'+li.map(function(x){return '<li>'+x+'</li>';}).join("")+'</ul><h3>Recomendaciones</h3><ul style="margin:0;padding-left:20px;line-height:1.6">'+rec.map(function(x){return '<li>'+x+'</li>';}).join("")+'</ul></div>';}
+function analisisKid(k){var x=kidStats(k),g=sumStats(kidsOf(k.g)),li=[],rec=[];
+  if(x.pct===null)return '<div class="card analisis"><h2>Análisis completo</h2><p class="muted">Todavía no hay asistencia registrada para '+esc(k.name.split(" ")[0])+' en este período.</p></div>';
+  var df=x.pct-(g.pct||0);li.push('<b>Asistencia de '+x.pct+'%</b> ('+(x.d-x.a)+' de '+x.d+' días). '+(df>=0?'Está '+(df?df+' puntos sobre':'igual a')+' el promedio de su grupo ('+g.pct+'%).':'Está <b>'+(-df)+' puntos bajo</b> el promedio de su grupo ('+g.pct+'%).'));
+  if(x.a)li.push(x.a+' '+(x.a===1?'inasistencia':'inasistencias')+': '+x.av+' avisada'+(x.av===1?'':'s')+' por la familia y '+(x.a-x.av)+' sin aviso.');
+  li.push(x.r?x.r+' retiro'+(x.r===1?'':'s')+' anticipado'+(x.r===1?'':'s')+'.':'Sin retiros anticipados.');
+  var ab=x.c.filter(function(c){return !c.closed;});li.push(x.c.length?x.c.length+' situacion'+(x.c.length===1?'':'es')+' registrada'+(x.c.length===1?'':'s')+(ab.length?', '+ab.length+' abierta'+(ab.length===1?'':'s'):', todas cerradas')+'.':'Sin situaciones registradas.');
+  if(x.pct<80)rec.push('Contactar a la familia por la asistencia bajo 80%.');if(x.a-x.av>=2)rec.push('Pedir a la familia que avise las inasistencias desde el sistema.');if(x.r>=2)rec.push('Conversar con la familia sobre los retiros anticipados frecuentes.');if(ab.length)rec.push('Cerrar el seguimiento de las situaciones abiertas.');if(!rec.length)rec.push('Sin alertas: buena participación en la École de Jeu.');
+  return '<div class="card analisis" style="border-left:5px solid var(--navy,#14284B)"><h2>Análisis completo</h2><h3>Lo que muestran los datos</h3><ul style="margin:0 0 10px;padding-left:20px;line-height:1.6">'+li.map(function(z){return '<li>'+z+'</li>';}).join("")+'</ul><h3>Recomendaciones</h3><ul style="margin:0;padding-left:20px;line-height:1.6">'+rec.map(function(z){return '<li>'+z+'</li>';}).join("")+'</ul></div>';}
 function vInformes(){
   var tab=S.itab||"general",per=S.iper||"mes";
   var tabs=[["general","General"],["seccion","Por sección"],["grupo","Por grupo"],["personal","Hoja de vida"]];
@@ -526,11 +568,11 @@ function vInformes(){
   if(tab==="seccion")h+='<div class="chips" role="group" aria-label="Sección" style="margin-top:10px">'+["PS","MS","GS"].map(function(x,i){return '<button class="chip" data-a="isec" data-v="'+i+'" aria-pressed="'+((S.isec||0)===i)+'">'+["Petite Section","Moyenne Section","Grande Section"][i]+'</button>';}).join("")+'</div>';
   if(tab==="personal"){var gi=S.cgroup||0,kk=kidById(S.ckid);if(!kk||kk.g!==gi)kk=kidsOf(gi)[0];h+='<div class="row" style="margin-top:10px"><div class="field" style="flex:1;min-width:140px"><label for="hg">Grupo</label><select id="hg" data-c="cgroup">'+GROUPS.map(function(g,i){return '<option value="'+i+'"'+(i===gi?" selected":"")+'>'+g.name+'</option>';}).join("")+'</select></div><div class="field" style="flex:2;min-width:200px"><label for="hk">Niño</label><select id="hk" data-c="ckid">'+kidsOf(gi).map(function(x){return '<option value="'+x.id+'"'+(x.id===kk.id?" selected":"")+'>'+esc(x.name)+'</option>';}).join("")+'</select></div></div>';}
   h+='</div><div class="print-head"><b>École de Jeu · Lycée Claude Gay</b> · Informe generado el '+dayLabel(todayISO())+'</div>';
-  if(tab==="general"){var all=sumStats(KIDS);h+='<div class="card"><h2>Informe general</h2>'+statTiles(all,true)+'</div><div class="card"><h2>Por grupo</h2><div class="scroll"><table><thead><tr><th>Grupo</th><th>Niños</th><th>Asistencia</th><th>Ausencias</th><th>Retiros</th><th>Situaciones</th></tr></thead><tbody>'+GROUPS.map(function(g,i){var o=sumStats(kidsOf(i));return '<tr><td><b>'+g.name+'</b></td><td>'+o.n+'</td><td>'+pctTxt(o.pct)+'</td><td>'+o.a+'</td><td>'+o.r+'</td><td>'+o.c.length+'</td></tr>';}).join("")+'</tbody></table></div></div><div class="card"><h2>Situaciones por tipo</h2>'+casosPorTipo(all.c)+'</div>';
+  if(tab==="general"){var all=sumStats(KIDS);h+='<div class="card"><h2>Informe general</h2>'+statTiles(all,true)+'</div>'+analisis(KIDS,{title:"Informe general",groups:[0,1,2,3,4,5]})+'<div class="card"><h2>Por grupo</h2><div class="scroll"><table><thead><tr><th>Grupo</th><th>Niños</th><th>Asistencia</th><th>Ausencias</th><th>Retiros</th><th>Situaciones</th></tr></thead><tbody>'+GROUPS.map(function(g,i){var o=sumStats(kidsOf(i));return '<tr><td><b>'+g.name+'</b></td><td>'+o.n+'</td><td>'+pctTxt(o.pct)+'</td><td>'+o.a+'</td><td>'+o.r+'</td><td>'+o.c.length+'</td></tr>';}).join("")+'</tbody></table></div></div><div class="card"><h2>Situaciones por tipo</h2>'+casosPorTipo(all.c)+'</div>';
     var bl=Object.keys(S.cal||{}).filter(function(d){return inPer(d)&&blocked(d);}).length;h+='<div class="card"><p class="muted">Días sin École de Jeu en el período (feriados, suspensiones, vacaciones): '+bl+'.</p></div>';}
-  if(tab==="seccion"){var si=S.isec||0,ks=KIDS.filter(function(k){return Math.floor(k.g/2)===si;}),o=sumStats(ks);h+='<div class="card"><h2>'+["Petite Section","Moyenne Section","Grande Section"][si]+'</h2>'+statTiles(o,true)+casosPorTipo(o.c)+'</div><div class="card"><h2>Niños</h2>'+kidTable(ks)+'</div>';}
-  if(tab==="grupo"){var g=S.igroup||0,kg=kidsOf(g),og=sumStats(kg);h+='<div class="card"><h2>Grupo '+GROUPS[g].name+'</h2>'+statTiles(og,true)+casosPorTipo(og.c)+'</div><div class="card"><h2>Niños</h2>'+kidTable(kg)+'</div>';}
-  if(tab==="personal"){var gi2=S.cgroup||0,k2=kidById(S.ckid);if(!k2||k2.g!==gi2)k2=kidsOf(gi2)[0];h+=hojaDeVida(k2);}
+  if(tab==="seccion"){var si=S.isec||0,ks=KIDS.filter(function(k){return Math.floor(k.g/2)===si;}),o=sumStats(ks);h+='<div class="card"><h2>'+["Petite Section","Moyenne Section","Grande Section"][si]+'</h2>'+statTiles(o,true)+casosPorTipo(o.c)+'</div>'+analisis(ks,{title:["Petite Section","Moyenne Section","Grande Section"][si],groups:[si*2,si*2+1]})+'<div class="card"><h2>Niños</h2>'+kidTable(ks)+'</div>';}
+  if(tab==="grupo"){var g=S.igroup||0,kg=kidsOf(g),og=sumStats(kg);h+='<div class="card"><h2>Grupo '+GROUPS[g].name+'</h2>'+statTiles(og,true)+casosPorTipo(og.c)+'</div>'+analisis(kg,{title:"Grupo "+GROUPS[g].name})+'<div class="card"><h2>Niños</h2>'+kidTable(kg)+'</div>';}
+  if(tab==="personal"){var gi2=S.cgroup||0,k2=kidById(S.ckid);if(!k2||k2.g!==gi2)k2=kidsOf(gi2)[0];h+=hojaDeVida(k2)+analisisKid(k2);}
   return h;
 }
 function inscForm(){
