@@ -320,16 +320,16 @@ S.plans[TALLERES[3].id+"|"+wkKey(0)]={obj:"Fabricar títeres de calcetín y pres
 var seedDay=dateOf(S.day,0);
 S.att[seedDay]={k4:false,k22:false,k41:false,k77:false};
 S.taken[seedDay]={0:true,1:true,2:true,4:true,5:true};
-S.props=[{id:501,tid:"art",by:"Tomás Fuentes",title:"Traer ropa vieja para pintar",text:"La próxima semana en Arte pintamos con témpera. Por favor enviar una polera vieja o delantal marcado con el nombre.",dest:"all",when:dateOf(1,1),status:"pend",at:"hoy, 10:15"}];
+S.props=[{id:501,tid:"art",by:"Tomás Fuentes",title:"Ropa vieja para pintar",tipo:"Qué traer",text:"La próxima semana en Arte pintamos con témpera. Por favor enviar una polera vieja o delantal marcado con el nombre.",dest:"all",when:dateOf(1,1),status:"pend",at:"hoy, 10:15"}];
 S.monAbs[dateOf(1,-1)]={"tomas.fuentes@gmail.com":true};S.monAbs[dateOf(3,-2)]={"camila.rojas@gmail.com":true};
-try{var sv=JSON.parse(localStorage.getItem("edj-proto-v18")||"null");if(sv){for(var key in sv){S[key]=sv[key];}}}catch(e){}
+try{var sv=JSON.parse(localStorage.getItem("edj-proto-v19")||"null");if(sv){for(var key in sv){S[key]=sv[key];}}}catch(e){}
 if(!S.kids||!S.kids.length)S.kids=KIDS;KIDS=S.kids;
 if(!S.coordP)S.coordP={name:"Nicolás Novakovic Pinochet",email:"nicolas.novakovic@gmail.com",tel:"",cargo:"Coordinador École de Jeu",photo:""};
 if(!S.dirUsers)S.dirUsers=[{name:"Dirección Lycée Claude Gay",email:"direccion.ejemplo@gmail.com"}];
 if(!S.famUsers){S.famUsers=KIDS.filter(function(k){return k.aut&&k.aut[0];}).map(function(k,i){return {id:"f"+i,kid:k.id,name:k.aut[0].name,rel:k.aut[0].rel,email:famEmail(k)};});S.famUsers.forEach(function(u){if(u.kid===S.famKid)u.pw=pwHash("ecole2027");});}
 if(!S.seenSeed){S.seenSeed=1;S.avisos.forEach(function(a){if(isStaff(a.dest))return;var rc=famRecips(a),fr=a.id===2?0.85:a.id===1?0.6:0;rc.forEach(function(u,i){if(u.pw)return;if((i*37%100)/100<fr){a.seen=a.seen||{};a.seen[u.email]=a.id===2?"12 nov":"17 nov";u.pw=u.pw||pwHash("demo"+i);}});});}
 S.modal=null;
-function save(){try{localStorage.setItem("edj-proto-v18",JSON.stringify(S));}catch(e){}}
+function save(){try{localStorage.setItem("edj-proto-v19",JSON.stringify(S));}catch(e){}}
 
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function dk(){return dateOf(S.day,S.wk||0);}
@@ -645,7 +645,7 @@ function avisoCard(a,compact){
 function propPend(){return (S.props||[]).filter(function(x){return x.status==="pend";});}
 var FAMDEST=[["all","Todas las familias"]].concat(["Petite Section","Moyenne Section","Grande Section"].map(function(l){return ["lvl:"+l,"Familias de "+l];}));
 function propCard(x,coord){var st=x.status==="pend"?'<span class="pill p-warn">Esperando aprobación</span>':x.status==="ok"?'<span class="pill p-ok">Aprobado y publicado</span>':'<span class="pill p-bad">No aprobado</span>';
-  var h='<div class="aviso"><div class="row between"><b>'+esc(x.title)+'</b>'+st+'</div><p class="meta">'+(coord?'De '+esc(x.by)+' · '+tById(x.tid).name+' · ':'')+'Para: '+destLabel(x.dest)+(x.when?' · 📅 '+whenLabel(x):'')+' · enviado '+x.at+'</p><p>'+esc(x.text)+'</p>'+(x.nota?'<p class="meta"><b>Nota del coordinador:</b> '+esc(x.nota)+'</p>':'');
+  var h='<div class="aviso"'+(x.tipo==="Qué traer"?' style="border-left:4px solid #E0A100"':'')+'><div class="row between"><div>'+avTitle(x)+'</div>'+st+'</div><p class="meta">'+(coord?'De '+esc(x.by)+' · '+tById(x.tid).name+' · ':'')+'Para: '+destLabel(x.dest)+(x.when?' · 📅 '+whenLabel(x):'')+' · enviado '+x.at+'</p><p>'+esc(x.text)+'</p>'+(x.nota?'<p class="meta"><b>Nota del coordinador:</b> '+esc(x.nota)+'</p>':'');
   if(coord&&x.status==="pend")h+='<div class="row"><button class="btn small primary" data-a="propOk" data-v="'+x.id+'">Aprobar y publicar</button><button class="btn small" data-a="propEdit" data-v="'+x.id+'">Editar antes de publicar</button><button class="btn small" data-a="propNo" data-v="'+x.id+'">No aprobar</button></div>';
   return h+'</div>';}
 function vAvisos(){
@@ -663,7 +663,7 @@ function vAvisos(){
   }
   if(S.role==="mon"){var mt=TALLERES[S.monT],myp=(S.props||[]).filter(function(x){return x.tid===mt.id;});
     var mopts=FAMDEST.concat(GROUPS.map(function(g){return [g.id,"Familias de "+g.name];}));
-    h+='<div class="card"><h2>Proponer un aviso</h2><p class="muted">Tu aviso le llega primero al coordinador. Él lo revisa y decide si se publica.</p><form id="propForm" class="list" style="gap:12px"><div class="field"><label for="ppT">Título</label><input type="text" id="ppT" required placeholder="Ej.: Traer ropa vieja para pintar"></div><div class="field"><label for="ppX">Mensaje</label><textarea id="ppX" required></textarea></div><div class="row"><div class="field" style="flex:1;min-width:200px"><label for="ppD">Para</label><select id="ppD">'+mopts.map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>';}).join("")+'</select></div><div class="field" style="flex:1;min-width:160px"><label for="ppF">Para cuándo</label><input type="date" id="ppF"></div></div><div class="row"><button class="btn primary" type="submit">Enviar al coordinador</button></div></form>'+(myp.length?'<h3 style="margin-top:16px">Mis propuestas</h3><div class="list" style="gap:10px">'+myp.map(function(x){return propCard(x,false);}).join("")+'</div>':'')+'</div>';}
+    h+='<div class="card"><h2>Proponer un aviso</h2><p class="muted">Tu aviso le llega primero al coordinador. Él lo revisa y decide si se publica.</p><form id="propForm" class="list" style="gap:12px"><div class="field"><label for="ppT">Título</label><input type="text" id="ppT" required placeholder="Ej.: Traer ropa vieja para pintar"></div><div class="field"><label for="ppX">Mensaje</label><textarea id="ppX" required></textarea></div><div class="row"><div class="field" style="flex:1;min-width:200px"><label for="ppD">Para</label><select id="ppD">'+mopts.map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>';}).join("")+'</select></div><div class="field" style="flex:1;min-width:140px"><label for="ppK">Tipo</label><select id="ppK"><option>General</option><option>Qué traer</option></select></div><div class="field" style="flex:1;min-width:160px"><label for="ppF">Para cuándo</label><input type="date" id="ppF"></div></div><div class="row"><button class="btn primary" type="submit">Enviar al coordinador</button></div></form>'+(myp.length?'<h3 style="margin-top:16px">Mis propuestas</h3><div class="list" style="gap:10px">'+myp.map(function(x){return propCard(x,false);}).join("")+'</div>':'')+'</div>';}
   h+='<div class="card"><h2>'+(mine.length)+' avisos</h2><div class="list" style="gap:10px">'+(mine.length?mine.map(function(a){return S.role==="fam"?famAvisoCard(a):avisoCard(a,false);}).join(""):'<p class="empty">No hay avisos.</p>')+'</div></div>';
   return h;
 }
@@ -1004,9 +1004,9 @@ function renderApp(){
     S.famUsers.push({id:"f"+Date.now(),kid:document.getElementById("fuK").value,name:n,rel:document.getElementById("fuR").value,email:em});save();render();toast("Invitación enviada a "+em+".");});
   var pf=document.getElementById("propForm");
   if(pf)pf.addEventListener("submit",function(e){e.preventDefault();var t=document.getElementById("ppT").value.trim(),x=document.getElementById("ppX").value.trim();if(!t||!x)return;var mt=TALLERES[S.monT];
-    S.props=S.props||[];S.props.unshift({id:Date.now(),tid:mt.id,by:monName(mt)||"Monitor de "+mt.name,title:t,text:x,dest:document.getElementById("ppD").value,when:document.getElementById("ppF").value,status:"pend",at:"hoy, "+nowHM()});save();render();toast("Aviso enviado al coordinador para su aprobación.");});
+    S.props=S.props||[];S.props.unshift({id:Date.now(),tid:mt.id,by:monName(mt)||"Monitor de "+mt.name,title:t,text:x,dest:document.getElementById("ppD").value,tipo:document.getElementById("ppK").value,when:document.getElementById("ppF").value,status:"pend",at:"hoy, "+nowHM()});save();render();toast("Aviso enviado al coordinador para su aprobación.");});
   var f=document.getElementById("avForm");
-  if(f&&S.propEdit){var pe=(S.props||[]).filter(function(x){return x.id===S.propEdit;})[0];if(pe){document.getElementById("avT").value=pe.title;document.getElementById("avX").value=pe.text;document.getElementById("avD").value=pe.dest;document.getElementById("avF").value=pe.when||"";}}
+  if(f&&S.propEdit){var pe=(S.props||[]).filter(function(x){return x.id===S.propEdit;})[0];if(pe){document.getElementById("avT").value=pe.title;document.getElementById("avX").value=pe.text;document.getElementById("avD").value=pe.dest;document.getElementById("avF").value=pe.when||"";if(pe.tipo)document.getElementById("avK").value=pe.tipo;}}
   if(f)f.addEventListener("submit",function(e){e.preventDefault();var t=document.getElementById("avT").value.trim(),x=document.getElementById("avX").value.trim();if(!t||!x)return;
     S.avisos.unshift({id:Date.now(),title:t,text:x,dest:document.getElementById("avD").value,tipo:document.getElementById("avK").value,when:document.getElementById("avF").value,date:"hoy",reads:0});
     if(S.propEdit){(S.props||[]).forEach(function(p){if(p.id===S.propEdit){p.status="ok";S.avisos[0].from=p.by;}});S.propEdit=null;}save();render();toast("Aviso publicado. Usa «Enviar por correo» para mandarlo desde tu correo.");});
@@ -1040,7 +1040,7 @@ document.addEventListener("click",function(e){
   if(a==="lgLink"){if(S.lg){S.lg={step:"newpw",email:S.lg.email};save();render();}return;}
   if(a==="lgForgot"){var e0=document.getElementById("lgE");S.lg={step:"forgot",email:e0?e0.value.trim():""};save();render();return;}
   if(a==="logout"){S.user=null;S.lg=null;save();render();window.scrollTo(0,0);return;}
-  if(a==="propOk"){(S.props||[]).forEach(function(p){if(String(p.id)===v&&p.status==="pend"){p.status="ok";S.avisos.unshift({id:Date.now(),title:p.title,text:p.text,dest:p.dest,tipo:"General",when:p.when,date:"hoy",reads:0,from:p.by});}});save();render();toast("Aviso aprobado y publicado.");return;}
+  if(a==="propOk"){(S.props||[]).forEach(function(p){if(String(p.id)===v&&p.status==="pend"){p.status="ok";S.avisos.unshift({id:Date.now(),title:p.title,text:p.text,dest:p.dest,tipo:p.tipo||"General",when:p.when,date:"hoy",reads:0,from:p.by});}});save();render();toast("Aviso aprobado y publicado.");return;}
   if(a==="propEdit"){S.propEdit=+v;save();render();var fe=document.getElementById("avForm");if(fe)fe.scrollIntoView();toast("Edita el aviso y publícalo.");return;}
   if(a==="propNo"){(S.props||[]).forEach(function(p){if(String(p.id)===v)p.status="no";});save();render();toast("El monitor verá que no se aprobó.");return;}
   if(a==="clearReadN"){S.readN=[];save();render();return;}
@@ -1091,7 +1091,7 @@ document.addEventListener("click",function(e){
     return;
   }
   else if(a==="toast"){toast(v);return;}
-  else if(a==="reset"){try{localStorage.removeItem("edj-proto-v18");}catch(err){}location.reload();return;}
+  else if(a==="reset"){try{localStorage.removeItem("edj-proto-v19");}catch(err){}location.reload();return;}
   save();render();
 });
 document.addEventListener("change",function(e){
