@@ -362,16 +362,17 @@ S.att[seedDay]={k4:false,k22:false,k41:false,k77:false};
 S.taken[seedDay]={0:true,1:true,2:true,4:true,5:true};
 S.props=[{id:501,tid:"art",by:"Tomás Fuentes",title:"Ropa vieja para pintar",tipo:"Qué traer",text:"La próxima semana en Arte pintamos con témpera. Por favor enviar una polera vieja o delantal marcado con el nombre.",dest:"all",when:dateOf(1,1),status:"pend",at:"hoy, 10:15"}];
 S.monAbs[dateOf(1,-1)]={"tomas.fuentes@gmail.com":"aus"};S.monAbs[dateOf(3,-2)]={"camila.rojas@gmail.com":"lic"};S.monAbs[dateOf(2,-1)]={"camila.rojas@gmail.com":"lic"};S.monAbs[dateOf(0,-1)]={"camila.rojas@gmail.com":"lic"};S.monAbs[dateOf(1,-1)]=Object.assign(S.monAbs[dateOf(1,-1)]||{},{"camila.rojas@gmail.com":"lic"});
-try{var sv=JSON.parse(localStorage.getItem("edj-proto-v30")||"null");if(sv){for(var key in sv){S[key]=sv[key];}}}catch(e){}
+try{var sv=JSON.parse(localStorage.getItem("edj-proto-v31")||"null");if(sv){for(var key in sv){S[key]=sv[key];}}}catch(e){}
 if(!S.kids||!S.kids.length)S.kids=KIDS;KIDS=S.kids;
 if(!S.coordP)S.coordP={name:"Nicolás Novakovic Pinochet",email:"nicolas.novakovic@gmail.com",tel:"",cargo:"Coordinador École de Jeu",photo:""};
 if(!S.medSeed){S.medSeed=1;var mk=kidById("k3");if(mk)mk.med={ale:"Maní",med:"Autoinyector de adrenalina (en la mochila)"};var mk2=kidById("k20");if(mk2)mk2.med={con:"Asma",med:"Inhalador si se agita mucho"};}
+if(!S.dirMsgs)S.dirMsgs=[{id:601,title:"Reunión de coordinación",text:"Nicolás, ¿podemos juntarnos el jueves a las 12:30 para revisar el cierre de año de la École de Jeu? Trae el informe de noviembre.",when:"",urg:false,by:"Dirección Lycée Claude Gay",at:"hoy, 08:10"}];
 if(!S.dirUsers)S.dirUsers=[{name:"Dirección Lycée Claude Gay",email:"direccion.ejemplo@gmail.com"}];
 if(!S.famUsers){S.famUsers=KIDS.filter(function(k){return k.aut&&k.aut[0];}).map(function(k,i){return {id:"f"+i,kid:k.id,name:k.aut[0].name,rel:k.aut[0].rel,email:famEmail(k)};});S.famUsers.forEach(function(u){if(u.kid===S.famKid)u.pw=pwHash("ecole2027");});}
 S.avisos.forEach(function(a){if(S.whenSeed)return;if(a.id===1||a.id===5||a.id===7)a.when=stepSchool(todayISO(),1);if(a.id===6)a.when=schoolDay(todayISO())?todayISO():stepSchool(todayISO(),1);});S.avisos.forEach(function(a){if(!S.whenSeed&&(a.id===1||a.id===7||a.id===6))a.mail={at:a.id===1?"16 nov, 18:02":"hoy, 08:15",n:mailRecips(a).length};});S.whenSeed=1;
 if(!S.seenSeed){S.seenSeed=1;S.avisos.forEach(function(a){if(isStaff(a.dest))return;var rc=famRecips(a),fr=a.id===2?0.85:a.id===1?0.6:0;rc.forEach(function(u,i){if(u.pw)return;if((i*37%100)/100<fr){a.seen=a.seen||{};a.seen[u.email]=a.id===2?"12 nov":"17 nov";u.pw=u.pw||pwHash("demo"+i);}});});}
 S.modal=null;
-function save(){try{localStorage.setItem("edj-proto-v30",JSON.stringify(S));}catch(e){}}
+function save(){try{localStorage.setItem("edj-proto-v31",JSON.stringify(S));}catch(e){}}
 
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function dk(){return dateOf(S.day,S.wk||0);}
@@ -388,7 +389,7 @@ function destLabel(d){if(d.indexOf("tal:")===0){var tt=TALLERES.filter(function(
 var NAV={
   coord:[["inicio","⌂","Inicio"],["asistencia","✓","Asistencia"],["retiros","➜","Retiros"],["avisos","✉","Avisos"],["apoderados","✎","Registro de conducta"],["ninos","☺","Niños"],["equipo","★","Equipo"],["planes","☰","Planificaciones"],["horario","▦","Horario"],["grupos","▤","Grupos"],["talleres","◉","Talleres"],["calendario","▣","Calendario"],["informes","▥","Informes"],["usuarios","⚙","Usuarios"],["perfil","☻","Mi perfil"]],
   mon:[["midia","⌂","Mi día"],["asistencia","✓","Asistencia"],["miplan","☰","Planificación"],["avisos","✉","Avisos"]],
-  dir:[["resumen","⌂","Resumen"],["horario","▦","Horario"],["calendario","▣","Calendario"],["apoderados","✎","Registro de conducta"],["avisos","✉","Avisos enviados"]],
+  dir:[["resumen","⌂","Resumen"],["horario","▦","Horario"],["calendario","▣","Calendario"],["apoderados","✎","Registro de conducta"],["avisos","✉","Avisos"]],
   fam:[["mihijo","☺","Mi hijo"],["avisos","✉","Avisos"],["fretiros","➜","Retiros"],["finasis","✎","Inasistencias"],["monitores","★","Nuestro equipo"],["cuenta","⚙","Mi cuenta"]]
 };
 
@@ -429,7 +430,7 @@ function homeAlerts(){
 function todayISO(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
 function fmtDate(iso){if(!iso)return "";var p=iso.split("-");return (+p[2])+" de "+MESES[+p[1]-1];}
 function dueActs(){var l=[],t=todayISO();(S.casos||[]).forEach(function(c){if(!c.closed&&c.rec&&c.rec<=t)c.acts.forEach(function(a,i){if(!a.done)l.push([c,a,i]);});});return l;}
-function alertTotal(){return lateAtt().length+homeAlerts().length+newPickups().length+(S.readN||[]).length+dueActs().length+(S.absN||[]).length+propPend().length;}
+function alertTotal(){return lateAtt().length+homeAlerts().length+newPickups().length+(S.readN||[]).length+dueActs().length+(S.absN||[]).length+propPend().length+(S.dirMsgs||[]).filter(function(m){return !m.readAt;}).length;}
 function vInicio(){
   var abs=absCount(),tk=takenCount(),pend=6-tk;
   var ear=(S.early[dk()]||[]).length;
@@ -439,6 +440,8 @@ function vInicio(){
   else if(ph==="open"&&takenCount()<6)h+='<div class="card notif rec" role="status"><h2>⏳ Pasando lista · '+takenCount()+' de 6 grupos</h2><p style="margin:0">Los monitores tienen hasta las <b>'+ATT_TO+'</b>. Quedan '+(hmMin(ATT_TO)-hmMin(nowHM()))+' min.</p></div>';
   var an=S.absN||[];
   if(an.length)h+='<div class="card notif absn" role="status"><div class="row between"><h2>📝 '+(an.length===1?'1 inasistencia avisada':an.length+' inasistencias avisadas')+'</h2><button class="btn small" data-a="clearAbsN">OK, visto</button></div><div class="list" style="gap:8px">'+an.map(function(x){var k=kidById(x.kid);return '<div class="alert info"><span><b>'+esc(k?k.name:"")+'</b> ('+(k?GROUPS[k.g].name:"")+') no viene el <b>'+dayLabel(x.date)+'</b>'+(x.motivo?' · '+esc(x.motivo):'')+'. Avisó: '+esc(x.reg)+' a las '+x.at+'.</span></div>';}).join("")+'</div></div>';
+  var dmU=(S.dirMsgs||[]).filter(function(m){return !m.readAt;});
+  if(dmU.length)h+='<div class="card notif" style="border-color:#1F63BF" role="alert"><h2>📩 '+(dmU.length===1?'Aviso de Dirección':dmU.length+' avisos de Dirección')+'</h2><div class="list" style="gap:8px">'+dmU.map(function(m){return '<div class="alert info"'+(m.urg?' style="border-left:4px solid #C0392B"':'')+'><span><b>'+(m.urg?'⚠ URGENTE · ':'')+esc(m.title)+'</b> · '+esc(m.by)+' · '+esc(m.at)+(m.when?' · 📅 '+whenLabel(m):'')+'</span><span>'+esc(m.text)+'</span><div class="row"><button class="btn small primary" data-a="dirRead" data-v="'+m.id+'">✓ Entendido</button></div></div>';}).join("")+'</div></div>';
   var pp=propPend();
   if(pp.length)h+='<div class="card notif rec" role="status"><div class="row between"><h2>✉ '+(pp.length===1?'1 aviso de un monitor por aprobar':pp.length+' avisos de monitores por aprobar')+'</h2><button class="btn small primary" data-a="go" data-v="avisos">Revisar</button></div><div class="list" style="gap:8px">'+pp.map(function(x){return '<div class="alert info"><span><b>'+esc(x.title)+'</b> · '+esc(x.by)+' ('+tById(x.tid).name+') · '+destLabel(x.dest)+'</span></div>';}).join("")+'</div></div>';
   var rn=S.readN||[];
@@ -507,9 +510,24 @@ function casoCard(c,kk,pend){
   h+='<div class="row between" style="margin-top:10px"><p class="meta" style="margin:0">'+(c.closed?'✓ Caso cerrado':pend?'📌 Recordatorio: '+fmtDate(c.rec)+' · '+pend+' pendiente'+(pend>1?'s':''):'✓ Acciones hechas')+'</p><div class="row" style="gap:6px">'+(ro?'':(ed?'':'<button class="btn small" data-a="cEdit" data-v="'+c.id+'">✎ Editar</button>')+'<button class="btn small" data-a="cClose" data-v="'+c.id+'">'+(c.closed?'Reabrir caso':'Cerrar caso')+'</button>')+'</div></div>';
   return h+'</div>';
 }
+function conductaInforme(){
+  var cs=S.casos.filter(function(c){return inPer(c.date);}),m={},g={},ab=0,pend=0;
+  cs.forEach(function(c){m[c.tipo]=(m[c.tipo]||0)+1;var k=kidById(c.kid);if(k)g[k.g]=(g[k.g]||0)+1;if(!c.closed)ab++;(c.acts||[]).forEach(function(a){if(!a.done)pend++;});});
+  var kc={};cs.forEach(function(c){kc[c.kid]=(kc[c.kid]||0)+1;});var rep=Object.keys(kc).filter(function(id){return kc[id]>=2;}).map(function(id){var k=kidById(id);return k?esc(k.name)+' ('+kc[id]+')':'';});
+  var per=S.iper||"mes";
+  var h='<div class="card" id="prConducta"><div class="printonly-b" style="margin-bottom:10px"><div style="display:flex;align-items:center;gap:12px">'+(LOGO_SRC?'<img src="'+LOGO_SRC+'" alt="" style="width:52px;height:52px">':'')+'<div><b style="font-size:18px">École de Jeu · Lycée Claude Gay</b><div>Informe de registro de conducta · '+esc(perLabel())+'</div></div></div></div>'+
+   '<div class="row between"><h2>Informe · '+esc(perLabel())+'</h2><div class="row noprint" style="gap:6px"><button class="btn small" data-a="xls" data-v="conducta">⬇ Excel</button><button class="btn small" data-a="print" data-v="prConducta">🖨 Imprimir o PDF</button></div></div>'+
+   '<div class="chips noprint" role="group" aria-label="Período" style="margin:6px 0 10px"><button class="chip" data-a="iper" data-v="mes" aria-pressed="'+(per==="mes")+'">Este mes</button><button class="chip" data-a="iper" data-v="todo" aria-pressed="'+(per==="todo")+'">Todo el año</button><label style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;white-space:nowrap">Otro mes <input type="month" data-c="iperM" max="'+todayISO().slice(0,7)+'" value="'+(per!=="mes"&&per!=="todo"?per:"")+'" style="padding:6px 8px"></label></div>'+
+   '<div class="tiles"><div class="tile"><b>'+cs.length+'</b><span>Situaciones</span></div><div class="tile"><b>'+ab+'</b><span>Abiertas</span></div><div class="tile"><b>'+(cs.length-ab)+'</b><span>Cerradas</span></div><div class="tile"><b>'+pend+'</b><span>Acciones pendientes</span></div></div>';
+  if(!cs.length)return h+'<p class="empty">No hay situaciones registradas en este período.</p></div>';
+  h+='<div class="grid2" style="gap:14px;margin-top:10px"><div><h3>Por tipo</h3><table><tbody>'+Object.keys(m).sort(function(a,b){return m[b]-m[a];}).map(function(t){return '<tr><td>'+esc(t)+'</td><td><b>'+m[t]+'</b></td></tr>';}).join("")+'</tbody></table></div><div><h3>Por grupo</h3><table><tbody>'+GROUPS.map(function(gr,i){return g[i]?'<tr><td>'+gr.name+' · '+gr.lvl+'</td><td><b>'+g[i]+'</b></td></tr>':'';}).join("")+'</tbody></table></div></div>';
+  if(rep.length)h+='<p style="margin:10px 0 0">⚠ <b>Niños con 2 o más situaciones:</b> '+rep.join(", ")+'.</p>';
+  h+='<h3 style="margin-top:14px">Detalle</h3><div class="scroll"><table><thead><tr><th>Fecha</th><th>Niño</th><th>Grupo</th><th>Tipo</th><th>Situación</th><th>Estado</th></tr></thead><tbody>'+cs.slice().sort(function(a,b){return b.date.localeCompare(a.date);}).map(function(c){var k=kidById(c.kid)||{name:"—",g:0};var pa=(c.acts||[]).filter(function(a){return !a.done;}).length;return '<tr><td style="white-space:nowrap">'+esc(dayLabel(c.date))+'</td><td>'+esc(k.name)+'</td><td>'+GROUPS[k.g].name+'</td><td>'+esc(c.tipo)+'</td><td>'+esc(c.text)+'</td><td>'+(c.closed?'Cerrada':'Abierta'+(pa?' · '+pa+' pendiente'+(pa===1?'':'s'):''))+'</td></tr>';}).join("")+'</tbody></table></div></div>';
+  return h;}
+function xlsConducta(){var rows=[["Fecha","Niño","Grupo","Tipo","Situación","Estado","Acciones","Seguimiento"]];S.casos.filter(function(c){return inPer(c.date);}).forEach(function(c){var k=kidById(c.kid)||{name:"",g:0};rows.push([c.date,k.name,GROUPS[k.g].name,c.tipo,c.text,c.closed?"Cerrada":"Abierta",(c.acts||[]).map(function(a){return (a.done?"✓ ":"○ ")+a.t+(a.at?" ("+a.at+")":"");}).join(" | "),(c.seg||[]).map(function(g){return g.date+" "+(g.h||"")+" "+g.t+(g.n?": "+g.n:"");}).join(" | ")]);});dlCSV("Registro de conducta "+(perMonth()||"año"),rows);}
 function vApoderados(){
   var gi=S.cgroup||0,ks=kidsOf(gi),k=kidById(S.ckid);if(!k||k.g!==gi)k=ks[0];
-  var h=top("Registro de conducta","Situaciones con los niños y seguimiento con las familias")+'<div class="card"><p>'+(S.role==="coord"?'Registra aquí cualquier situación con un niño (conducta, salud, un accidente) y lo que tienes que hacer después. El sistema te recuerda en el Inicio cuando llegue la fecha.':'Registros del coordinador sobre situaciones con los niños y su seguimiento. Vista de solo lectura.')+'</p><span class="lock">🔒 Visible solo para el coordinador y la Dirección. Monitores y familias no tienen acceso.</span></div>';
+  var h=top("Registro de conducta","Situaciones con los niños y seguimiento con las familias")+conductaInforme()+'<div class="card"><p>'+(S.role==="coord"?'Registra aquí cualquier situación con un niño (conducta, salud, un accidente) y lo que tienes que hacer después. El sistema te recuerda en el Inicio cuando llegue la fecha.':'Registros del coordinador sobre situaciones con los niños y su seguimiento. Vista de solo lectura.')+'</p><span class="lock">🔒 Visible solo para el coordinador y la Dirección. Monitores y familias no tienen acceso.</span></div>';
   if(S.role==="coord")h+='<div class="card"><h2>Registrar situación</h2><form id="casoForm" class="list" style="gap:12px">'+
    '<div class="row"><div class="field" style="flex:1;min-width:140px"><label for="cg">Grupo</label><select id="cg" data-c="cgroup">'+GROUPS.map(function(g,i){return '<option value="'+i+'"'+(i===gi?" selected":"")+'>'+g.name+'</option>';}).join("")+'</select></div>'+
    '<div class="field" style="flex:2;min-width:200px"><label for="ck">Niño</label><select id="ck" data-c="ckid">'+ks.map(function(x){return '<option value="'+x.id+'"'+(k&&x.id===k.id?" selected":"")+'>'+esc(x.name)+'</option>';}).join("")+'</select></div>'+
@@ -778,7 +796,11 @@ function vAvisos(){
     if(S.role==="mon"){var mt=TALLERES[S.monT];return a.dest==="mon"||a.dest==="tal:"+mt.id||a.dest.indexOf("per:"+mt.id+"|")===0;}
     var k=famKid();return a.dest==="all"||a.dest===GROUPS[k.g].id||a.dest==="lvl:"+GROUPS[k.g].lvl;
   });
-  var h=top(S.role==="dir"?"Avisos enviados":"Avisos",S.role==="coord"?"Redacta una vez y copia a cada canal":"Información de la École de Jeu");
+  var h=top("Avisos",S.role==="coord"?"Redacta una vez y copia a cada canal":S.role==="dir"?"Escríbele al coordinador y revisa los avisos publicados":"Información de la École de Jeu");
+  if(S.role==="dir"){var dm=S.dirMsgs||[];
+    h+='<div class="card"><h2>Enviar aviso al coordinador</h2><form id="dirMsgF" class="list" style="gap:12px"><div class="field"><label for="dmT">Título</label><input type="text" id="dmT" required placeholder="Ej.: Reunión de coordinación"></div><div class="field"><label for="dmX">Mensaje</label><textarea id="dmX" required></textarea></div><div class="row" style="align-items:flex-end"><div class="field" style="width:200px"><label for="dmF">Para cuándo (opcional)</label><input type="date" id="dmF"></div><label class="row" style="gap:8px;font-weight:600"><input type="checkbox" id="dmU" style="width:20px;height:20px"> Urgente</label></div><div class="row"><button class="btn primary" type="submit">Enviar al coordinador</button></div></form>'+
+      (dm.length?'<h3 style="margin-top:16px">Mis avisos al coordinador</h3><div class="list" style="gap:8px">'+dm.map(function(m){return '<div class="aviso"><div class="row between"><b>'+(m.urg?'⚠ ':'')+esc(m.title)+'</b>'+(m.readAt?'<span class="pill p-ok">✓ Leído '+esc(m.readAt)+'</span>':'<span class="pill p-warn">Sin leer</span>')+'</div><p class="meta">Enviado '+esc(m.at)+(m.when?' · 📅 '+whenLabel(m):'')+'</p><p>'+esc(m.text)+'</p></div>';}).join("")+'</div>':'')+'</div>';
+    h+='<h2 style="margin:6px 0 0">Avisos publicados por el coordinador</h2>';}
   if(S.role==="coord"){
     var pp=propPend(),done=(S.props||[]).filter(function(x){return x.status!=="pend";});
     if(pp.length)h+='<div class="card notif rec"><h2>✉ Avisos de monitores por aprobar ('+pp.length+')</h2><p class="muted">Los monitores proponen avisos y tú decides si se publican. Al aprobar, el aviso se publica con su nombre y puedes enviarlo por correo como siempre.</p><div class="list" style="gap:10px">'+pp.map(function(x){return propCard(x,true);}).join("")+'</div></div>';
@@ -1094,6 +1116,8 @@ function renderApp(){
     var r={id:Date.now(),status:"pend",kid:k.id,src:"fam",ok:true,time:g("fpH"),by:g("fpN"),rel:g("fpR"),tel:g("fpT"),motivo:g("fpM"),reg:g("fpS")+" (familia)"};
     S.early[d]=S.early[d]||[];S.early[d].unshift(r);save();render();toast("Aviso enviado. El coordinador lo revisará y te confirmará.");});
   ["eqh"].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener("change",function(){if(id==="eqh")S.monH=el.value;else S.valorH=el.value;save();render();toast(id==="eqh"?"Horas por día actualizadas.":"Valor hora actualizado.");});});
+  var dmf=document.getElementById("dirMsgF");
+  if(dmf)dmf.addEventListener("submit",function(e){e.preventDefault();var t=document.getElementById("dmT").value.trim(),x=document.getElementById("dmX").value.trim();if(!t||!x)return;S.dirMsgs=S.dirMsgs||[];S.dirMsgs.unshift({id:Date.now(),title:t,text:x,when:document.getElementById("dmF").value,urg:document.getElementById("dmU").checked,by:S.user?S.user.name:"Dirección",at:"hoy, "+nowHM()});save();render();toast("Aviso enviado al coordinador.");});
   var mdf=document.getElementById("medForm");
   if(mdf)mdf.addEventListener("submit",function(e){e.preventDefault();var k=kidById(S.medEdit);if(k){k.med=readMed("mdE");}S.medEdit=null;save();render();toast("Ficha médica guardada.");});
   var af=document.getElementById("autForm");
@@ -1177,7 +1201,8 @@ document.addEventListener("click",function(e){
     S.modal={type:"mail",draft:{title:g("avT")||"(sin título)",text:g("avX")||"",dest:g("avD")||"all",tipo:g("avK")||"General",when:g("avF")}};render();return;}
   if(a==="mailView"){S.modal={type:"mail",id:+v};render();return;}
   if(a==="medEdit"){S.medEdit=v;render();var mi=document.getElementById("mdEmed");if(mi)mi.focus();return;}
-  if(a==="xls"){if(v==="asis")xlsAsistencia();else if(v==="insc")xlsInscripciones();else if(v==="horas")xlsHoras();return;}
+  if(a==="xls"){if(v==="conducta")xlsConducta();else if(v==="asis")xlsAsistencia();else if(v==="insc")xlsInscripciones();else if(v==="horas")xlsHoras();return;}
+  if(a==="dirRead"){(S.dirMsgs||[]).forEach(function(m){if(String(m.id)===v)m.readAt="hoy, "+nowHM();});save();render();toast("Dirección verá que lo leíste.");return;}
   if(a==="delDir"){S.dirUsers.splice(+v,1);save();render();toast("Acceso quitado.");return;}
   if(a==="delFam"){S.famUsers=S.famUsers.filter(function(u){return u.id!==v;});save();render();toast("Acceso quitado.");return;}
   if(a==="lgGoogle"){S.lg={step:"google"};save();render();return;}
@@ -1237,7 +1262,7 @@ document.addEventListener("click",function(e){
     return;
   }
   else if(a==="toast"){toast(v);return;}
-  else if(a==="reset"){try{localStorage.removeItem("edj-proto-v30");}catch(err){}location.reload();return;}
+  else if(a==="reset"){try{localStorage.removeItem("edj-proto-v31");}catch(err){}location.reload();return;}
   save();render();
 });
 var MEDF=[["med","Medicamentos","Ej.: Inhalador si se agita"],["ale","Alergias","Ej.: Maní, penicilina"],["con","Enfermedad o condición","Ej.: Asma, epilepsia"]];
