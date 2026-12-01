@@ -301,6 +301,19 @@ S.casos=[{id:202,kid:"k3",date:dateOf(2,-2),tipo:"Salud",text:"Se golpeó la rod
   var p1=dateOf(1,-1),p2=dateOf(3,-2);S.early[p1]=[{id:111,status:"ok",kid:"k3",src:"fam",ok:true,time:"15:15",by:"Felipe Bórquez",rel:"Papá",tel:KIDS[3].aut[0].tel,motivo:"Dentista",reg:"Felipe Bórquez (familia)"}];
   S.early[p2]=[{id:112,status:"ok",kid:"k10",src:"fam",ok:true,time:"14:45",by:"Verónica Igor",rel:"Mamá",tel:"+56 9 0000 1010",motivo:"Control médico",reg:"Verónica Igor (familia)"}];
   S.abs[p2]={k3:{motivo:"Resfriado",reg:"Felipe Bórquez",at:"08:05"}};S.att[p2].k3=false;})();
+(function(){/* Hoja de vida completa de ejemplo: Agustín Bórquez (k3, PS 1) */
+  var k=KIDS.filter(function(x){return x.id==="k3";})[0];if(!k)return;
+  k.aut=[{name:"Felipe Bórquez",rel:"Padre",tel:"+56 9 0000 1003",rut:"15.234.567-8"},{name:"Macarena Vera",rel:"Madre",tel:"+56 9 0000 2003",rut:"16.345.678-9"},{name:"Rosa Bórquez",rel:"Abuela",tel:"+56 9 0000 3003",rut:"7.456.789-K"}];
+  k.ins="2026-11-05";k.insAt="09:40";k.plan={tipo:"cuotas",total:180000,cuotas:3};
+  k.pagos=[{n:"004512",fecha:"2026-11-05",monto:60000,medio:"Transferencia"},{n:"004873",fecha:dateOf(0,0),monto:60000,medio:"Transferencia"}];
+  var a1=dateOf(0,-1),r2=dateOf(3,-1);
+  S.att[a1]=S.att[a1]||{};S.att[a1].k3=false;
+  S.early[r2]=(S.early[r2]||[]).concat([{id:113,status:"ok",kid:"k3",src:"fam",ok:true,time:"15:30",by:"Rosa Bórquez",rel:"Abuela",tel:"+56 9 0000 3003",motivo:"Control pediatra",reg:"Macarena Vera (familia)"}]);
+  S.casos=S.casos.concat([
+   {id:203,kid:"k3",date:dateOf(0,-2),tipo:"Conducta",text:"Mordió a un compañero durante el juego en Juega y Construye. Se separó a ambos niños, se contuvo a Agustín y se conversó con él sobre cómo pedir los materiales.",acts:[{t:"Llamar al apoderado",done:true,at:"14:50"},{t:"Enviar correo al apoderado",done:true,at:"16:20"},{t:"Notificar a Dirección",done:true,at:"16:25"}],rec:dateOf(0,-2),closed:true,seg:[{date:dateOf(0,-2),h:"14:50",t:"Llamada realizada",n:"El papá quedó informado y se comprometió a conversarlo en casa."},{date:dateOf(0,-2),h:"16:20",t:"Se envió correo",n:"Resumen de lo ocurrido y de las medidas tomadas."},{date:dateOf(1,-2),h:"08:30",t:"Apoderado respondió el correo",n:"Agradece la información; en casa reforzarán pedir turnos."}]},
+   {id:204,kid:"k3",date:dateOf(1,-1),tipo:"Convivencia",text:"Le cuesta compartir los materiales: se enoja y llora cuando otro niño toma sus bloques. Ocurre en varios talleres durante la semana.",acts:[{t:"Citar al apoderado",done:true,at:"15:00"},{t:"Informar a la educadora",done:true,at:"15:10"},{t:"Revisar avance en 2 semanas",done:false}],rec:dateOf(1,0),seg:[{date:dateOf(1,-1),h:"15:00",t:"Citación agendada",n:"Reunión el jueves a las 16:15 con ambos padres."},{date:dateOf(2,-1),h:"16:15",t:"Apoderado asistió",n:"Asistieron ambos padres. Acordamos reforzar los turnos en casa y en el taller, y usar el reloj de arena para compartir."},{date:dateOf(0,0),h:"14:40",t:"Otro",n:"Primera semana con reloj de arena: comparte mejor en Juega y Construye."}]},
+   {id:205,kid:"k3",date:dateOf(0,0),tipo:"Comunicación con la familia",text:"La mamá avisa que Agustín está durmiendo mal esta semana por la llegada de su hermana. Puede estar más cansado o sensible.",acts:[{t:"Informar a la educadora",done:true,at:"13:20"}],rec:dateOf(0,0),closed:true,seg:[{date:dateOf(0,0),h:"13:20",t:"Otro",n:"Se informó a los monitores de sus talleres."}]}]);
+})();
 (function(){var d=dateOf(S.day,0);S.early[d]=[
   {id:101,status:"pend",kid:"k3",src:"fam",ok:true,time:"15:00",by:"Marta Soto",rel:"Abuela",tel:"+56 9 8765 4321",motivo:"Control médico",reg:KIDS[3].aut[0].name+" (familia)"},
   {id:102,status:"pend",kid:"k20",src:"fam",ok:true,time:"14:40",by:"Ignacio Lagos",rel:"Tío",tel:"+56 9 5555 1234",motivo:"",reg:KIDS[20].aut[0].name+" (familia)"},
@@ -326,7 +339,7 @@ S.att[seedDay]={k4:false,k22:false,k41:false,k77:false};
 S.taken[seedDay]={0:true,1:true,2:true,4:true,5:true};
 S.props=[{id:501,tid:"art",by:"Tomás Fuentes",title:"Ropa vieja para pintar",tipo:"Qué traer",text:"La próxima semana en Arte pintamos con témpera. Por favor enviar una polera vieja o delantal marcado con el nombre.",dest:"all",when:dateOf(1,1),status:"pend",at:"hoy, 10:15"}];
 S.monAbs[dateOf(1,-1)]={"tomas.fuentes@gmail.com":"aus"};S.monAbs[dateOf(3,-2)]={"camila.rojas@gmail.com":"lic"};S.monAbs[dateOf(2,-1)]={"camila.rojas@gmail.com":"lic"};S.monAbs[dateOf(0,-1)]={"camila.rojas@gmail.com":"lic"};S.monAbs[dateOf(1,-1)]=Object.assign(S.monAbs[dateOf(1,-1)]||{},{"camila.rojas@gmail.com":"lic"});
-try{var sv=JSON.parse(localStorage.getItem("edj-proto-v29")||"null");if(sv){for(var key in sv){S[key]=sv[key];}}}catch(e){}
+try{var sv=JSON.parse(localStorage.getItem("edj-proto-v30")||"null");if(sv){for(var key in sv){S[key]=sv[key];}}}catch(e){}
 if(!S.kids||!S.kids.length)S.kids=KIDS;KIDS=S.kids;
 if(!S.coordP)S.coordP={name:"Nicolás Novakovic Pinochet",email:"nicolas.novakovic@gmail.com",tel:"",cargo:"Coordinador École de Jeu",photo:""};
 if(!S.medSeed){S.medSeed=1;var mk=kidById("k3");if(mk)mk.med={ale:"Maní",med:"Autoinyector de adrenalina (en la mochila)"};var mk2=kidById("k20");if(mk2)mk2.med={con:"Asma",med:"Inhalador si se agita mucho"};}
@@ -335,7 +348,7 @@ if(!S.famUsers){S.famUsers=KIDS.filter(function(k){return k.aut&&k.aut[0];}).map
 S.avisos.forEach(function(a){if(S.whenSeed)return;if(a.id===1||a.id===5||a.id===7)a.when=stepSchool(todayISO(),1);if(a.id===6)a.when=schoolDay(todayISO())?todayISO():stepSchool(todayISO(),1);});S.avisos.forEach(function(a){if(!S.whenSeed&&(a.id===1||a.id===7||a.id===6))a.mail={at:a.id===1?"16 nov, 18:02":"hoy, 08:15",n:mailRecips(a).length};});S.whenSeed=1;
 if(!S.seenSeed){S.seenSeed=1;S.avisos.forEach(function(a){if(isStaff(a.dest))return;var rc=famRecips(a),fr=a.id===2?0.85:a.id===1?0.6:0;rc.forEach(function(u,i){if(u.pw)return;if((i*37%100)/100<fr){a.seen=a.seen||{};a.seen[u.email]=a.id===2?"12 nov":"17 nov";u.pw=u.pw||pwHash("demo"+i);}});});}
 S.modal=null;
-function save(){try{localStorage.setItem("edj-proto-v29",JSON.stringify(S));}catch(e){}}
+function save(){try{localStorage.setItem("edj-proto-v30",JSON.stringify(S));}catch(e){}}
 
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function dk(){return dateOf(S.day,S.wk||0);}
@@ -513,14 +526,22 @@ function statTiles(o,withKids){return '<div class="tiles">'+(withKids?'<div clas
 function casosPorTipo(cs){var m={};cs.forEach(function(c){m[c.tipo]=(m[c.tipo]||0)+1;});var ks=Object.keys(m);return ks.length?'<div class="row" style="gap:6px">'+ks.map(function(t){return '<span class="pill p-info">'+esc(t)+': '+m[t]+'</span>';}).join("")+'</div>':'<p class="muted">Sin situaciones registradas en el período.</p>';}
 function kidTable(ks){return '<div class="scroll"><table><thead><tr><th>Niño</th><th>Grupo</th><th>Asistencia</th><th>Ausencias</th><th>Retiros</th><th>Situaciones</th><th></th></tr></thead><tbody>'+ks.map(function(k){var x=kidStats(k);return '<tr><td><b>'+esc(k.name)+'</b></td><td>'+GROUPS[k.g].name+'</td><td style="font-variant-numeric:tabular-nums">'+pctTxt(x.pct)+'</td><td>'+x.a+'</td><td>'+x.r+'</td><td>'+(x.c.length||'')+'</td><td class="noprint"><button class="btn small" data-a="hoja" data-v="'+k.id+'">Hoja de vida</button></td></tr>';}).join("")+'</tbody></table></div>';}
 function hojaDeVida(k){
-  var x=kidStats(k),h='<div class="card"><p class="muted">Hoja de vida · 🔒 coordinador y Dirección</p><p class="kidname">'+esc(k.name)+'</p><p>'+GROUPS[k.g].name+' · '+GROUPS[k.g].lvl+'</p><h3>Apoderados y autorizados</h3><div class="list">'+k.aut.map(function(a){return '<div class="item"><div class="grow"><b>'+esc(a.name)+'</b><span class="muted" style="display:block">'+esc(a.rel)+' · '+esc(a.tel)+'</span></div></div>';}).join("")+'</div></div>';
+  var x=kidStats(k),pi=payInfo(k),m=medOf(k);
+  var h='<div class="card"><p class="muted">Hoja de vida · 🔒 coordinador y Dirección · '+esc(perLabel())+'</p><p class="kidname">'+esc(k.name)+'</p><p>'+GROUPS[k.g].name+' · '+GROUPS[k.g].lvl+(k.ins?' · inscrito el '+esc(dayLabel(k.ins)):'')+'</p>'+
+  '<div class="grid2" style="gap:14px;margin-top:8px"><div><h3>Apoderados y autorizados</h3><div class="list">'+k.aut.map(function(a,i){return '<div class="item"><div class="grow"><b>'+esc(a.name)+'</b>'+(i===0?' <span class="pill p-info">Apoderado</span>':'')+'<span class="muted" style="display:block">'+esc(a.rel)+(a.rut?' · RUT '+esc(a.rut):'')+(a.tel?' · '+esc(a.tel):'')+'</span></div></div>';}).join("")+'</div></div>'+
+  '<div><h3>Ficha médica</h3>'+(medHas(k)?'<div class="alert bad" style="display:block">'+MEDF.filter(function(f){return m[f[0]];}).map(function(f){return '<p style="margin:2px 0">⚕ <b>'+f[1]+':</b> '+esc(m[f[0]])+'</p>';}).join("")+'</div>':'<p class="muted">Sin medicamentos, alergias ni condiciones.</p>')+
+  '<h3>Inscripción y pagos</h3>'+(pi?'<p style="margin:4px 0">'+fmtCLP(pi.total)+' · '+(pi.tipo==="cuotas"?pi.cuotas+' cuotas':'pago total')+' · '+payLabel(k)+'</p>'+(k.pagos||[]).map(function(q,i){return '<p class="muted" style="margin:2px 0;font-size:14px">'+(pi.tipo==="cuotas"?'Cuota '+(i+1):'Pago')+': '+fmtCLP(q.monto)+' · '+esc(dayLabel(q.fecha))+(q.n?' · N° '+esc(q.n):'')+' · '+esc(q.medio||"")+'</p>';}).join(""):'<p class="muted">Sin datos de pago registrados.</p>')+'</div></div></div>';
   h+=statTiles(x,false);
   var ev=[];
   Object.keys(S.taken||{}).forEach(function(iso){if(inPer(iso)&&S.taken[iso][k.g]&&(S.att[iso]||{})[k.id]===false){var av=(S.abs[iso]||{})[k.id];ev.push({d:iso,h:"",t:av?"Inasistencia avisada por la familia"+(av.motivo?": "+av.motivo:""):"Inasistencia sin aviso",c:"warn"});}});
   Object.keys(S.early||{}).forEach(function(iso){if(inPer(iso))(S.early[iso]||[]).forEach(function(r){if(r.kid===k.id&&r.status!=="no"&&r.status!=="pend")ev.push({d:iso,h:r.time,t:"Retiro anticipado: lo retiró "+r.by+(r.rel?" ("+r.rel+")":"")+(r.motivo?" · "+r.motivo:""),c:"info"});});});
   x.c.forEach(function(c){ev.push({d:c.date,h:"",t:c.tipo+": "+c.text+(c.closed?" (caso cerrado)":""),c:"bad"});(c.seg||[]).forEach(function(sg){ev.push({d:sg.date,h:sg.h||"",t:"Seguimiento: "+sg.t+(sg.n?" — "+sg.n:""),c:"info"});});});
   ev.sort(function(p,q){return (q.d+q.h).localeCompare(p.d+p.h);});
-  h+='<div class="card"><h2>Registro del período</h2>'+(ev.length?'<div class="list" style="gap:6px;border-left:3px solid #E2DFEA;padding-left:12px">'+ev.map(function(e){return '<div><b>'+dayLabel(e.d)+(e.h?', '+esc(e.h):'')+'</b><span class="pill p-'+e.c+'" style="margin-left:6px">'+(e.c==="bad"?"Situación":e.c==="warn"?"Asistencia":"Registro")+'</span><p style="margin:2px 0 6px">'+esc(e.t)+'</p></div>';}).join("")+'</div>':'<p class="empty">Sin registros en el período: asistencia completa y sin situaciones.</p>')+'</div>';
+  var cs=x.c.slice().sort(function(a,b){return b.date.localeCompare(a.date);});
+  h+='<div class="card"><h2>Registro de conducta y situaciones ('+cs.length+')</h2>'+(cs.length?cs.map(function(c){return '<div class="aviso" style="border-left:4px solid '+(c.closed?'#2E9E5B':'#C0392B')+';margin-bottom:10px"><div class="row between"><b>'+esc(c.tipo)+' · '+esc(dayLabel(c.date))+'</b><span class="pill '+(c.closed?'p-ok':'p-bad')+'">'+(c.closed?'Cerrado':'Abierto')+'</span></div><p>'+esc(c.text)+'</p>'+
+    ((c.acts||[]).length?'<p class="meta" style="margin:6px 0 2px"><b>Acciones</b></p>'+(c.acts||[]).map(function(a){return '<p style="margin:2px 0;font-size:14px">'+(a.done?'✓':'○')+' '+esc(a.t)+(a.done&&a.at?' <span class="muted">· '+esc(a.at)+'</span>':a.done?'':' <span class="muted">· pendiente</span>')+'</p>';}).join(""):'')+
+    ((c.seg||[]).length?'<p class="meta" style="margin:8px 0 2px"><b>Seguimiento</b></p>'+(c.seg||[]).map(function(g){return '<p style="margin:2px 0;font-size:14px"><b>'+esc(dayLabel(g.date))+(g.h?', '+esc(g.h):'')+'</b> · '+esc(g.t)+(g.n?' — '+esc(g.n):'')+'</p>';}).join(""):'')+'</div>';}).join(""):'<p class="empty">Sin situaciones registradas en el período.</p>')+'</div>';
+  h+='<div class="card"><h2>Línea de tiempo del período</h2>'+(ev.length?'<div class="list" style="gap:6px;border-left:3px solid #E2DFEA;padding-left:12px">'+ev.map(function(e){return '<div><b>'+dayLabel(e.d)+(e.h?', '+esc(e.h):'')+'</b><span class="pill p-'+e.c+'" style="margin-left:6px">'+(e.c==="bad"?"Situación":e.c==="warn"?"Asistencia":"Registro")+'</span><p style="margin:2px 0 6px">'+esc(e.t)+'</p></div>';}).join("")+'</div>':'<p class="empty">Sin registros en el período: asistencia completa y sin situaciones.</p>')+'</div>';
   return h;
 }
 function rangeStats(ks,pred){var o={d:0,a:0};ks.forEach(function(k){Object.keys(S.taken||{}).forEach(function(iso){if(pred(iso)&&S.taken[iso][k.g]){o.d++;if((S.att[iso]||{})[k.id]===false)o.a++;}});});o.pct=o.d?Math.round((o.d-o.a)*100/o.d):null;return o;}
@@ -570,7 +591,7 @@ function dlCSV(name,rows){var csv="\ufeff"+rows.map(function(r){return r.map(fun
   plainDL();
   function plainDL(){
   var b=new Blob([csv],{type:"text/csv;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name+".csv";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove();},500);toast("Descargado: "+fn+" (se abre en Excel).");}}
-function xlsAsistencia(){var rows=[["Niño","Grupo","Nivel","Días","Presentes","Ausencias","Avisadas","Sin aviso","Asistencia %","Retiros anticipados","Situaciones"]];KIDS.forEach(function(k){var x=kidStats(k);rows.push([k.name,GROUPS[k.g].name,GROUPS[k.g].lvl,x.d,x.d-x.a,x.a,x.av,x.a-x.av,x.pct===null?"":x.pct,x.r,x.c.length]);});dlCSV("Asistencia "+(perMonth()||"año"),rows);}
+function xlsAsistencia(){var rows=[["Niño","Grupo","Nivel","Días","Presentes","Ausencias","Avisadas","Sin aviso","Asistencia","Retiros anticipados","Situaciones"]];KIDS.forEach(function(k){var x=kidStats(k);rows.push([k.name,GROUPS[k.g].name,GROUPS[k.g].lvl,x.d,x.d-x.a,x.a,x.av,x.a-x.av,x.pct===null?"":x.pct+"%",x.r,x.c.length]);});dlCSV("Asistencia "+(perMonth()||"año"),rows);}
 function xlsInscripciones(){var rows=[["Fecha inscripción","Niño","Grupo","Apoderado","Teléfono","Medicamentos","Alergias","Enfermedad o condición","Autorizados","Forma de pago","Total","Pagado","Saldo","Pagos (N° comprobante · fecha · monto)"]];KIDS.forEach(function(k){var p=payInfo(k);rows.push([k.ins||"",k.name,GROUPS[k.g].name,(k.aut[0]||{}).name||"",(k.aut[0]||{}).tel||"",medOf(k).med||"",medOf(k).ale||"",medOf(k).con||"",k.aut.slice(1).map(function(a){return a.name+(a.rut?" ("+a.rut+")":"");}).join(", "),p?(p.tipo==="cuotas"?p.cuotas+" cuotas":"Pago total"):"",p?clp(p.total):"",p?clp(p.paid):"",p?clp(p.saldo):"",(k.pagos||[]).map(function(x){return (x.n||"s/n")+" · "+(x.fecha||"")+" · "+clp(x.monto);}).join(" | ")]);});dlCSV("Inscripciones y pagos",rows);}
 function clp(n){n=Math.round(+n||0);return "$"+String(n).replace(/\B(?=(\d{3})+(?!\d))/g,".");}
 function xlsHoras(){var ym=S.eqMes||todayISO().slice(0,7),vh=valorHora(),rows=[["Monitor","Taller","Parte","Días trabajados","Ausencias","Días de licencia","Licencia pagada","Licencia descontada","Horas","Valor hora","Total a pagar"]],th=0,tp=0;allMons().forEach(function(o){var x=monHours(o.m,ym,o.t),mp=monPart(o.t,o.m);th+=x.h;tp+=x.h*vh;rows.push([o.m.name,o.t.name,mp<0?"Todo el taller":o.t.parts[mp],x.d,x.a,x.l,x.lp,x.ld,x.h,clp(vh),clp(x.h*vh)]);});rows.push(["TOTAL","","","","","","","",th,"",clp(tp)]);dlCSV("Horas monitores "+ym,rows);}
@@ -1193,7 +1214,7 @@ document.addEventListener("click",function(e){
     return;
   }
   else if(a==="toast"){toast(v);return;}
-  else if(a==="reset"){try{localStorage.removeItem("edj-proto-v29");}catch(err){}location.reload();return;}
+  else if(a==="reset"){try{localStorage.removeItem("edj-proto-v30");}catch(err){}location.reload();return;}
   save();render();
 });
 var MEDF=[["med","Medicamentos","Ej.: Inhalador si se agita"],["ale","Alergias","Ej.: Maní, penicilina"],["con","Enfermedad o condición","Ej.: Asma, epilepsia"]];
