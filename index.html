@@ -501,7 +501,9 @@ function vCalendario(){
   return h;
 }
 function earlyIds(iso){var o={};(S.early[iso]||[]).forEach(function(r){if(r.status!=="no")o[r.kid]=r.time;});return o;}
-function inPer(iso){var t=todayISO();return iso<=t&&(S.iper==="todo"||iso.slice(0,7)===t.slice(0,7));}
+function perMonth(){return S.iper==="todo"?null:(S.iper&&S.iper!=="mes"?S.iper:todayISO().slice(0,7));}
+function perLabel(){var m=perMonth();if(!m)return "todo el año";return MESES[+m.slice(5,7)-1]+" "+m.slice(0,4);}
+function inPer(iso){var t=todayISO(),m=perMonth();return iso<=t&&(!m||iso.slice(0,7)===m);}
 function kidStats(k){var d=0,a=0,av=0,r=0;Object.keys(S.taken||{}).forEach(function(iso){if(inPer(iso)&&S.taken[iso][k.g]){d++;if((S.att[iso]||{})[k.id]===false){a++;if((S.abs[iso]||{})[k.id])av++;}}});
   Object.keys(S.early||{}).forEach(function(iso){if(inPer(iso))(S.early[iso]||[]).forEach(function(x){if(x.kid===k.id&&x.status!=="no"&&x.status!=="pend")r++;});});
   var cs=(S.casos||[]).filter(function(c){return c.kid===k.id&&inPer(c.date);});return {d:d,a:a,av:av,r:r,c:cs,pct:d?Math.round((d-a)*100/d):null};}
@@ -522,7 +524,7 @@ function hojaDeVida(k){
   return h;
 }
 function rangeStats(ks,pred){var o={d:0,a:0};ks.forEach(function(k){Object.keys(S.taken||{}).forEach(function(iso){if(pred(iso)&&S.taken[iso][k.g]){o.d++;if((S.att[iso]||{})[k.id]===false)o.a++;}});});o.pct=o.d?Math.round((o.d-o.a)*100/o.d):null;return o;}
-function prevMonthKey(){var d=parseIso(todayISO());d.setDate(1);d.setMonth(d.getMonth()-1);return isoOf(d).slice(0,7);}
+function prevMonthKey(){var d=parseIso((perMonth()||todayISO().slice(0,7))+"-01");d.setDate(1);d.setMonth(d.getMonth()-1);return isoOf(d).slice(0,7);}
 function analisis(ks,ctx){
   var o=sumStats(ks),META=85,li=[],rec=[],per=S.iper||"mes";
   var pm=prevMonthKey(),prev=rangeStats(ks,function(iso){return iso.slice(0,7)===pm;});
@@ -530,7 +532,7 @@ function analisis(ks,ctx){
   // 1 asistencia
   var t='<b>Asistencia de '+o.pct+'%</b> ('+(o.d-o.a)+' de '+o.d+' asistencias esperadas). ';
   t+=o.pct>=META?'Está sobre la meta de '+META+'%.':'Está <b>bajo la meta</b> de '+META+'%.';
-  if(per==="mes"&&prev.pct!==null){var df=o.pct-prev.pct;t+=' Respecto al mes anterior ('+prev.pct+'%) '+(df>0?'<b>subió '+df+' puntos</b>.':df<0?'<b>bajó '+(-df)+' puntos</b>.':'se mantuvo igual.');}
+  if(perMonth()&&prev.pct!==null){var df=o.pct-prev.pct;t+=' Respecto al mes anterior ('+prev.pct+'%) '+(df>0?'<b>subió '+df+' puntos</b>.':df<0?'<b>bajó '+(-df)+' puntos</b>.':'se mantuvo igual.');}
   li.push(t);
   // 2 avisadas
   if(o.a){var pa=Math.round(o.av*100/o.a);li.push('De las <b>'+o.a+' inasistencias</b>, '+o.av+(o.av===1?' fue avisada':' fueron avisadas')+' por la familia ('+pa+'%) y <b>'+(o.a-o.av)+' sin aviso</b>.');if(pa<50)rec.push('Recordar a las familias que avisen las inasistencias desde el sistema (pestaña Inasistencias).');}
@@ -553,7 +555,7 @@ function analisis(ks,ctx){
     if(ab.length)rec.push(ab.length===1?'Cerrar el seguimiento de la situación abierta en Registro de conducta.':'Cerrar el seguimiento de las '+ab.length+' situaciones abiertas en Registro de conducta.');}
   else li.push('No hay situaciones registradas en el período.');
   if(!rec.length)rec.push('Mantener el trabajo actual: los indicadores están dentro de lo esperado.');
-  return '<div class="card analisis" style="border-left:5px solid var(--navy,#14284B)"><h2>Análisis completo</h2><p class="muted" style="margin-top:-4px">'+esc(ctx.title)+' · '+(per==="mes"?"este mes":"todo el año")+' · generado automáticamente con los datos del sistema</p><h3>Lo que muestran los datos</h3><ul style="margin:0 0 10px;padding-left:20px;line-height:1.6">'+li.map(function(x){return '<li>'+x+'</li>';}).join("")+'</ul><h3>Recomendaciones</h3><ul style="margin:0;padding-left:20px;line-height:1.6">'+rec.map(function(x){return '<li>'+x+'</li>';}).join("")+'</ul></div>';}
+  return '<div class="card analisis" style="border-left:5px solid var(--navy,#14284B)"><h2>Análisis completo</h2><p class="muted" style="margin-top:-4px">'+esc(ctx.title)+' · '+(perLabel())+' · generado automáticamente con los datos del sistema</p><h3>Lo que muestran los datos</h3><ul style="margin:0 0 10px;padding-left:20px;line-height:1.6">'+li.map(function(x){return '<li>'+x+'</li>';}).join("")+'</ul><h3>Recomendaciones</h3><ul style="margin:0;padding-left:20px;line-height:1.6">'+rec.map(function(x){return '<li>'+x+'</li>';}).join("")+'</ul></div>';}
 function analisisKid(k){var x=kidStats(k),g=sumStats(kidsOf(k.g)),li=[],rec=[];
   if(x.pct===null)return '<div class="card analisis"><h2>Análisis completo</h2><p class="muted">Todavía no hay asistencia registrada para '+esc(k.name.split(" ")[0])+' en este período.</p></div>';
   var df=x.pct-(g.pct||0);li.push('<b>Asistencia de '+x.pct+'%</b> ('+(x.d-x.a)+' de '+x.d+' días). '+(df>=0?'Está '+(df?df+' puntos sobre':'igual a')+' el promedio de su grupo ('+g.pct+'%).':'Está <b>'+(-df)+' puntos bajo</b> el promedio de su grupo ('+g.pct+'%).'));
@@ -568,14 +570,14 @@ function dlCSV(name,rows){var csv="\ufeff"+rows.map(function(r){return r.map(fun
   plainDL();
   function plainDL(){
   var b=new Blob([csv],{type:"text/csv;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name+".csv";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove();},500);toast("Descargado: "+fn+" (se abre en Excel).");}}
-function xlsAsistencia(){var rows=[["Niño","Grupo","Nivel","Días","Presentes","Ausencias","Avisadas","Sin aviso","Asistencia %","Retiros anticipados","Situaciones"]];KIDS.forEach(function(k){var x=kidStats(k);rows.push([k.name,GROUPS[k.g].name,GROUPS[k.g].lvl,x.d,x.d-x.a,x.a,x.av,x.a-x.av,x.pct===null?"":x.pct,x.r,x.c.length]);});dlCSV("Asistencia "+((S.iper||"mes")==="mes"?todayISO().slice(0,7):"año"),rows);}
+function xlsAsistencia(){var rows=[["Niño","Grupo","Nivel","Días","Presentes","Ausencias","Avisadas","Sin aviso","Asistencia %","Retiros anticipados","Situaciones"]];KIDS.forEach(function(k){var x=kidStats(k);rows.push([k.name,GROUPS[k.g].name,GROUPS[k.g].lvl,x.d,x.d-x.a,x.a,x.av,x.a-x.av,x.pct===null?"":x.pct,x.r,x.c.length]);});dlCSV("Asistencia "+(perMonth()||"año"),rows);}
 function xlsInscripciones(){var rows=[["Fecha inscripción","Niño","Grupo","Apoderado","Teléfono","Medicamentos","Alergias","Enfermedad o condición","Autorizados","Forma de pago","Total","Pagado","Saldo","Pagos (N° comprobante · fecha · monto)"]];KIDS.forEach(function(k){var p=payInfo(k);rows.push([k.ins||"",k.name,GROUPS[k.g].name,(k.aut[0]||{}).name||"",(k.aut[0]||{}).tel||"",medOf(k).med||"",medOf(k).ale||"",medOf(k).con||"",k.aut.slice(1).map(function(a){return a.name+(a.rut?" ("+a.rut+")":"");}).join(", "),p?(p.tipo==="cuotas"?p.cuotas+" cuotas":"Pago total"):"",p?clp(p.total):"",p?clp(p.paid):"",p?clp(p.saldo):"",(k.pagos||[]).map(function(x){return (x.n||"s/n")+" · "+(x.fecha||"")+" · "+clp(x.monto);}).join(" | ")]);});dlCSV("Inscripciones y pagos",rows);}
 function clp(n){n=Math.round(+n||0);return "$"+String(n).replace(/\B(?=(\d{3})+(?!\d))/g,".");}
 function xlsHoras(){var ym=S.eqMes||todayISO().slice(0,7),vh=valorHora(),rows=[["Monitor","Taller","Parte","Días trabajados","Ausencias","Días de licencia","Licencia pagada","Licencia descontada","Horas","Valor hora","Total a pagar"]],th=0,tp=0;allMons().forEach(function(o){var x=monHours(o.m,ym,o.t),mp=monPart(o.t,o.m);th+=x.h;tp+=x.h*vh;rows.push([o.m.name,o.t.name,mp<0?"Todo el taller":o.t.parts[mp],x.d,x.a,x.l,x.lp,x.ld,x.h,clp(vh),clp(x.h*vh)]);});rows.push(["TOTAL","","","","","","","",th,"",clp(tp)]);dlCSV("Horas monitores "+ym,rows);}
 function vInformes(){
   var tab=S.itab||"general",per=S.iper||"mes";
   var tabs=[["general","General"],["seccion","Por sección"],["grupo","Por grupo"],["personal","Hoja de vida"]];
-  var h=top("Informes","Asistencia, retiros y situaciones · "+(per==="mes"?"este mes":"todo el año"))+'<div class="card noprint"><div class="chips" role="group" aria-label="Tipo de informe">'+tabs.map(function(t){return '<button class="chip" data-a="itab" data-v="'+t[0]+'" aria-pressed="'+(tab===t[0])+'">'+t[1]+'</button>';}).join("")+'</div><div class="row" style="margin-top:10px;gap:8px"><div class="chips" role="group" aria-label="Período"><button class="chip" data-a="iper" data-v="mes" aria-pressed="'+(per==="mes")+'">Este mes</button><button class="chip" data-a="iper" data-v="todo" aria-pressed="'+(per==="todo")+'">Todo el año</button></div><button class="btn small" data-a="print">🖨 Imprimir o guardar PDF</button></div>';
+  var h=top("Informes","Asistencia, retiros y situaciones · "+(perLabel()))+'<div class="card noprint"><div class="chips" role="group" aria-label="Tipo de informe">'+tabs.map(function(t){return '<button class="chip" data-a="itab" data-v="'+t[0]+'" aria-pressed="'+(tab===t[0])+'">'+t[1]+'</button>';}).join("")+'</div><div class="row" style="margin-top:10px;gap:8px"><div class="chips" role="group" aria-label="Período"><button class="chip" data-a="iper" data-v="mes" aria-pressed="'+(per==="mes")+'">Este mes</button><button class="chip" data-a="iper" data-v="todo" aria-pressed="'+(per==="todo")+'">Todo el año</button><label style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;white-space:nowrap">Otro mes <input type="month" data-c="iperM" max="'+todayISO().slice(0,7)+'" value="'+(per!=="mes"&&per!=="todo"?per:"")+'" aria-label="Elegir mes" style="padding:6px 8px"></label></div><button class="btn small" data-a="print">🖨 Imprimir o guardar PDF</button></div>';
   if(tab==="grupo")h+='<div class="field" style="margin-top:10px"><label for="ig">Grupo</label>'+groupSel("ig",S.igroup||0,"igroup")+'</div>';
   if(tab==="seccion")h+='<div class="chips" role="group" aria-label="Sección" style="margin-top:10px">'+["PS","MS","GS"].map(function(x,i){return '<button class="chip" data-a="isec" data-v="'+i+'" aria-pressed="'+((S.isec||0)===i)+'">'+["Petite Section","Moyenne Section","Grande Section"][i]+'</button>';}).join("")+'</div>';
   if(tab==="personal"){var gi=S.cgroup||0,kk=kidById(S.ckid);if(!kk||kk.g!==gi)kk=kidsOf(gi)[0];h+='<div class="row" style="margin-top:10px"><div class="field" style="flex:1;min-width:140px"><label for="hg">Grupo</label><select id="hg" data-c="cgroup">'+GROUPS.map(function(g,i){return '<option value="'+i+'"'+(i===gi?" selected":"")+'>'+g.name+'</option>';}).join("")+'</select></div><div class="field" style="flex:2;min-width:200px"><label for="hk">Niño</label><select id="hk" data-c="ckid">'+kidsOf(gi).map(function(x){return '<option value="'+x.id+'"'+(x.id===kk.id?" selected":"")+'>'+esc(x.name)+'</option>';}).join("")+'</select></div></div>';}
@@ -1214,7 +1216,7 @@ document.addEventListener("change",function(e){
   var c=e.target.getAttribute&&e.target.getAttribute("data-c");if(!c||c==="pick")return;
   var val=e.target.value;
   if(c==="moveKid"){var kk=S.kids.filter(function(k){return k.id===e.target.getAttribute("data-k");})[0];if(kk){kk.g=+val;toast(kk.name+" movido a "+GROUPS[+val].name+".");}}
-  else if(c==="famKid")S.famKid=val;else if(c==="rkid")S.rkid=val;else if(c==="ckid")S.ckid=val;else if(c==="demoNow")S.demoNow=val||null;else if(c==="ugroup"){S.ugroup=+val;S.uq="";}else if(c==="eqDate")S.eqDate=val;else if(c==="eqMes")S.eqMes=val;else{S[c]=+val;if(c==="rgroup")S.rkid="";if(c==="cgroup")S.ckid="";}
+  else if(c==="famKid")S.famKid=val;else if(c==="rkid")S.rkid=val;else if(c==="ckid")S.ckid=val;else if(c==="iperM"){S.iper=val||"mes";}else if(c==="demoNow")S.demoNow=val||null;else if(c==="ugroup"){S.ugroup=+val;S.uq="";}else if(c==="eqDate")S.eqDate=val;else if(c==="eqMes")S.eqMes=val;else{S[c]=+val;if(c==="rgroup")S.rkid="";if(c==="cgroup")S.ckid="";}
   save();render();
 });
 function applyTheme(t){
