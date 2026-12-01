@@ -210,6 +210,29 @@ select,input[type=text],input[type=date],input[type=email],input[type=month],inp
 .lgbox h1{font-family:var(--display);font-weight:600}
 .gbtn,.acc,.lgbox input{border-radius:4px!important}
 @media (max-width:900px){.brand .logo{width:40px;height:40px}.brand .bt{flex-direction:row;align-items:baseline;gap:8px}}
+
+/* ===== Impresión en hoja carta ===== */
+@page{size:letter portrait;margin:12mm 12mm 14mm}
+@media print{
+  html,body{background:#fff!important;color:#111!important;font-size:11pt}
+  :root{--bg:#fff;--surface:#fff;--ink:#111;--soft:#444;--line:#ccc}
+  .app{display:block!important;min-height:0!important}
+  .main{max-width:none!important;width:100%!important;padding:0!important;gap:10px!important}
+  .card,.tile{box-shadow:none!important;border:1px solid #ccc!important;padding:10px 12px!important;break-inside:avoid;page-break-inside:avoid}
+  .card.analisis,.card:has(table),.card:has(.list){break-inside:auto;page-break-inside:auto}
+  .aviso,.item,tr{break-inside:avoid;page-break-inside:avoid}
+  h1{font-size:18pt!important}h2{font-size:13pt!important}h3{font-size:11.5pt!important}
+  .kidname{font-size:16pt!important}
+  table{width:100%!important;font-size:9.5pt!important;border-collapse:collapse}
+  th,td{padding:4px 6px!important}
+  .scroll{overflow:visible!important}
+  .grid2{grid-template-columns:1fr 1fr!important}
+  .tiles{grid-template-columns:repeat(auto-fit,minmax(80px,1fr))!important}
+  h2{break-after:avoid;page-break-after:avoid}
+  .btn,.chip,.chips,select,input,.noprint,.toast,#toast,.demo,.theme{display:none!important}
+  .pill{border:1px solid #bbb}
+  a{color:#111;text-decoration:none}
+}
 </style>
 </head>
 <body>
