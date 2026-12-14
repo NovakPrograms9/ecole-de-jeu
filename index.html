@@ -865,7 +865,7 @@ function monAttCard(){
   return h;}
 function monHoursCard(){
   var ym=S.eqMes||todayISO().slice(0,7),ms=allMons(),nd=monthDays(ym).length,vh=valorHora();
-  var tot=0,tp=0,rows=ms.map(function(o){var x=monHours(o.m,ym,o.t),mp=monPart(o.t,o.m),pay=Math.round(x.h*vh);tot+=x.h;tp+=pay;return '<tr><td>'+esc(o.m.name)+'</td><td>'+o.t.name+(mp<0?'':'<span class="muted" style="display:block;font-size:12px">Solo '+esc(o.t.parts[mp])+'</span>')+'</td><td>'+x.d+'</td><td>'+x.a+'</td><td>'+x.l+(x.ld?'<span class="muted" style="display:block;font-size:12px">'+x.lp+' pagada'+(x.lp===1?'':'s')+' · '+x.ld+' descontada'+(x.ld===1?'':'s')+'</span>':'')+'</td><td><b>'+x.h+' h</b></td><td class="printonly">'+fmtCLP(pay)+'</td></tr>';}).join("");
+  var tot=0,tp=0,rows=ms.map(function(o){var x=monHours(o.m,ym,o.t),mp=monPart(o.t,o.m),pay=Math.round(x.h*vh);tot+=x.h;tp+=pay;return '<tr><td style="white-space:nowrap"><button class="btn small noprint" data-a="monCal" data-v="'+o.t.id+'|'+mons(o.t).indexOf(o.m)+'" aria-label="Ver calendario de '+esc(o.m.name)+'" title="Ver días del mes" style="padding:4px 8px;margin-right:8px">📅</button>'+esc(o.m.name)+'</td><td>'+o.t.name+(mp<0?'':'<span class="muted" style="display:block;font-size:12px">Solo '+esc(o.t.parts[mp])+'</span>')+'</td><td>'+x.d+'</td><td>'+x.a+'</td><td>'+x.l+(x.ld?'<span class="muted" style="display:block;font-size:12px">'+x.lp+' pagada'+(x.lp===1?'':'s')+' · '+x.ld+' descontada'+(x.ld===1?'':'s')+'</span>':'')+'</td><td><b>'+x.h+' h</b></td><td class="printonly">'+fmtCLP(pay)+'</td></tr>';}).join("");
   var mn=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"][+ym.slice(5,7)-1]+" "+ym.slice(0,4);
   return '<div class="card" id="prHoras"><div class="printonly-b" style="margin-bottom:12px"><div style="display:flex;align-items:center;gap:12px">'+(LOGO_SRC?'<img src="'+LOGO_SRC+'" alt="" style="width:56px;height:56px">':'')+'<div><b style="font-size:20px">École de Jeu · Lycée Claude Gay</b><div>Horas de monitores · '+mn+'</div></div></div></div><div class="row between"><h2>Horas del mes <span class="printonly-i">· '+mn+'</span></h2><div class="row noprint" style="gap:6px"><button class="btn small" data-a="xls" data-v="horas">⬇ Excel</button><button class="btn small" data-a="print" data-v="prHoras">🖨 Imprimir o PDF</button></div></div><p class="muted">'+nd+' días de École de Jeu hasta hoy. Cada monitor suma solo los días de la parte que hace. Licencias: se pagan hasta 3 días al mes; del 4.º en adelante se descuentan.</p>'+
   '<div class="row noprint" style="gap:10px;align-items:flex-end"><div class="field" style="width:170px"><label for="eqm">Mes</label><input type="month" id="eqm" data-c="eqMes" value="'+ym+'"></div><div class="field" style="width:150px"><label for="eqh">Horas por día</label><input type="number" step="0.5" min="0.5" id="eqh" value="'+monH()+'"></div><span class="muted" style="padding-bottom:10px">Horario por confirmar</span></div>'+
@@ -890,9 +890,32 @@ function vMiPlan(){
     '<form id="planForm" class="list" style="gap:12px"><div class="field"><label for="pObj">Objetivo de la semana</label><input type="text" id="pObj" value="'+esc(p.obj||"")+'" required></div><div class="field"><label for="pAct">Actividades</label><textarea id="pAct" placeholder="Qué harán cada día o por nivel" required>'+esc(p.act||"")+'</textarea></div><div class="field"><label for="pMat">Materiales</label><input type="text" id="pMat" value="'+esc(p.mat||"")+'"></div><div class="field"><label for="pFile">Adjuntar archivo (opcional)</label><input type="file" id="pFile">'+(p.file?'<span class="muted">Adjunto actual: '+esc(p.file)+'</span>':'')+'</div><div class="row"><button class="btn primary" type="submit">'+(p.obj?'Actualizar planificación':'Enviar planificación')+'</button></div></form></div>';
   return h;
 }
+function monCalHtml(tid,i,ym){var t=TALLERES.filter(function(x){return x.id===tid;})[0],mo=t&&mons(t)[i];if(!mo)return "";
+  var mp=monPart(t,mo),key=monKey(mo),td=todayISO(),first=parseIso(ym+"-01"),lic=0,cells="";
+  var lead=(first.getDay()+6)%7;for(var b=0;b<lead;b++)cells+='<div></div>';
+  var d=new Date(first);
+  while(isoOf(d).slice(0,7)===ym){var iso=isoOf(d),n=d.getDate(),di=dayIdx(iso),c=(S.cal||{})[iso],st,lab,bg,fg="#fff";
+    if(di===undefined){st="none";}
+    else if(c&&blocked(iso)){st="blk";lab=c.tipo;}
+    else if(mp>=0&&DAYS[di].part!==mp){st="nt";lab="No le toca";}
+    else if(iso>td){st="fut";lab="Próximo";}
+    else{var v=((S.monAbs||{})[iso]||{})[key];v=v===true?"aus":v||"pre";
+      if(v==="lic"){lic++;st=lic<=3?"licp":"licd";lab=lic<=3?"Licencia (pagada)":"Licencia (descontada)";}
+      else{st=v;lab=v==="aus"?"Ausencia":"Vino";}}
+    var sty={pre:"background:#2E9E5B;color:#fff",aus:"background:#C0392B;color:#fff",licp:"background:#6B4FA0;color:#fff",licd:"background:repeating-linear-gradient(135deg,#6B4FA0 0 6px,#4A3570 6px 12px);color:#fff",fut:"background:transparent;color:var(--ink);border:1px dashed var(--line)",nt:"background:var(--surface2);color:var(--soft)",blk:"background:var(--surface2);color:var(--soft)",none:"background:transparent;color:var(--soft);opacity:.45"}[st];
+    var ic={pre:"✓",aus:"✕",licp:"L",licd:"L−",fut:"",nt:"",blk:"🚫",none:""}[st];
+    cells+='<div title="'+esc(dayLabel(iso)+(lab?" · "+lab:""))+'" style="'+sty+';border-radius:6px;min-height:54px;padding:4px 6px;display:flex;flex-direction:column;justify-content:space-between;font-size:12px"><b style="font-size:13px">'+n+'</b><span style="font-weight:800;font-size:13px">'+ic+'</span>'+(st==="blk"||st==="nt"?'<span style="font-size:10px;line-height:1.1">'+esc(lab)+'</span>':'')+'</div>';
+    d.setDate(d.getDate()+1);}
+  var x=monHours(mo,ym,t),mn=MESES[+ym.slice(5,7)-1]+" "+ym.slice(0,4);
+  var leg=[["#2E9E5B","Vino"],["#C0392B","Ausencia"],["#6B4FA0","Licencia pagada"],["#4A3570","Licencia descontada"]].map(function(l){return '<span style="display:inline-flex;align-items:center;gap:6px;margin-right:12px"><i style="width:14px;height:14px;border-radius:3px;background:'+l[0]+';display:inline-block"></i>'+l[1]+'</span>';}).join("")+'<span style="display:inline-flex;align-items:center;gap:6px"><i style="width:14px;height:14px;border-radius:3px;background:var(--surface2);display:inline-block;border:1px solid var(--line)"></i>No le toca / sin École</span>';
+  return '<p class="muted">Asistencia del monitor · '+esc(mn)+'</p><p class="kidname">'+esc(mo.name)+'</p><p>'+esc(t.name)+(mp>=0?' · solo '+esc(t.parts[mp]):'')+'</p>'+
+   '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px">'+["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"].map(function(w){return '<div style="text-align:center;font-size:12px;font-weight:700;color:var(--soft)">'+w+'</div>';}).join("")+cells+'</div>'+
+   '<p style="margin:10px 0 0;font-size:13px">'+leg+'</p>'+
+   '<div class="tiles" style="margin-top:12px"><div class="tile"><b>'+x.d+'</b><span>Días que vino</span></div><div class="tile"><b>'+x.a+'</b><span>Ausencias</span></div><div class="tile"><b>'+x.l+'</b><span>Licencias'+(x.ld?' ('+x.lp+' pagadas · '+x.ld+' descontadas)':'')+'</span></div><div class="tile"><b>'+x.h+' h</b><span>Horas</span></div></div>';}
 function modalHtml(){
   var m=S.modal;if(!m)return "";
   var body="";
+  if(m.type==="monCal"){body=monCalHtml(m.tid,m.i,m.ym);if(!body)return "";}
   if(m.type==="mail"){var am=m.draft||S.avisos.filter(function(x){return x.id===m.id;})[0];if(!am)return "";
     body='<p class="muted">Vista previa del correo · '+(m.draft?'así le llegará':'así le llegó')+' a cada destinatario</p>'+mailPreview(am);}
   if(m.type==="kid"){var k=KIDS.filter(function(x){return x.id===m.id;})[0];if(!k)return "";
@@ -1202,6 +1225,7 @@ document.addEventListener("click",function(e){
   if(a==="mailView"){S.modal={type:"mail",id:+v};render();return;}
   if(a==="medEdit"){S.medEdit=v;render();var mi=document.getElementById("mdEmed");if(mi)mi.focus();return;}
   if(a==="xls"){if(v==="conducta")xlsConducta();else if(v==="asis")xlsAsistencia();else if(v==="insc")xlsInscripciones();else if(v==="horas")xlsHoras();return;}
+  if(a==="monCal"){var mc=v.split("|");S.modal={type:"monCal",tid:mc[0],i:+mc[1],ym:S.eqMes||todayISO().slice(0,7)};render();return;}
   if(a==="dirRead"){(S.dirMsgs||[]).forEach(function(m){if(String(m.id)===v)m.readAt="hoy, "+nowHM();});save();render();toast("Dirección verá que lo leíste.");return;}
   if(a==="delDir"){S.dirUsers.splice(+v,1);save();render();toast("Acceso quitado.");return;}
   if(a==="delFam"){S.famUsers=S.famUsers.filter(function(u){return u.id!==v;});save();render();toast("Acceso quitado.");return;}
