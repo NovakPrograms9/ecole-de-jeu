@@ -137,7 +137,7 @@ thead th{border-top:0;font-size:12px;text-transform:uppercase;letter-spacing:.05
 .empty{color:var(--soft);font-size:14px;padding:8px 0}
 .modal-bg{position:fixed;inset:0;background:rgba(20,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:30}
 .modal{background:var(--surface);color:var(--ink);border-radius:18px;width:min(560px,100%);max-height:90vh;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
-.modal .x{align-self:flex-end;border:0;background:var(--surface2);border-radius:999px;width:36px;height:36px;font-size:18px;font-weight:800}
+.modal>*{flex-shrink:0}.modal.wide{width:min(780px,100%)}.modal .x{align-self:flex-end;border:0;background:var(--surface2);border-radius:999px;width:36px;height:36px;font-size:18px;font-weight:800}
 .plan-txt{white-space:pre-wrap;background:var(--surface2);border-radius:12px;padding:12px}
 @media (max-width:900px){
   .app{grid-template-columns:1fr}
@@ -942,7 +942,7 @@ function modalHtml(){
     body='<p class="muted">Retiro anticipado · solo nombres y parentesco</p><h2>'+GROUPS[S.rgroup].name+'</h2>'+earlyForm(S.rgroup,false);}
   if(m.type==="plan"){var parts=m.id.split("|"),t=TALLERES.filter(function(x){return x.id===parts[0];})[0],p=S.plans[m.id];if(!p)return "";
     body='<p class="muted">'+wkLabel(parts[1])+' · '+(monName(t)||"Monitor por definir")+'</p><h2>'+t.name+'</h2><h3>Objetivo</h3><p>'+esc(p.obj)+'</p><h3>Actividades</h3><p class="plan-txt">'+esc(p.act)+'</p>'+(p.mat?'<h3>Materiales</h3><p>'+esc(p.mat)+'</p>':'')+(p.file?'<p class="muted">Adjunto: '+esc(p.file)+'</p>':'');}
-  return '<div class="modal-bg" data-a="close"><div class="modal" role="dialog" aria-modal="true" aria-label="Detalle"><button class="x" data-a="close" aria-label="Cerrar">×</button>'+body+'</div></div>';
+  return '<div class="modal-bg" data-a="close"><div class="modal'+(m.type==="monFicha"?' wide':'')+'" role="dialog" aria-modal="true" aria-label="Detalle"><button class="x" data-a="close" aria-label="Cerrar">×</button>'+body+'</div></div>';
 }
 /* ---------- Monitor ---------- */
 function monFor(a,t){return a.dest==="mon"||a.dest==="tal:"+t.id||a.dest.indexOf("per:"+t.id+"|")===0;}
