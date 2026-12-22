@@ -1,3 +1,5 @@
+<img src="logo.png" alt="Logo L’École des Jeux" width="140">
+
 # L’École des Jeux · Prototipo del sistema
 
 Prototipo navegable del sistema de gestión de L’École des Jeux (Maternelle, Lycée Claude Gay, Osorno). Sirve como referencia visual y funcional para desarrollar el sistema real según la especificación del proyecto.
