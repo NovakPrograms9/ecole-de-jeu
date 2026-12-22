@@ -1,6 +1,6 @@
-# École de Jeu · Prototipo del sistema
+# L’École des Jeux · Prototipo del sistema
 
-Prototipo navegable del sistema de gestión de la École de Jeu (Maternelle, Lycée Claude Gay, Osorno). Sirve como referencia visual y funcional para desarrollar el sistema real según la especificación del proyecto.
+Prototipo navegable del sistema de gestión de L’École des Jeux (Maternelle, Lycée Claude Gay, Osorno). Sirve como referencia visual y funcional para desarrollar el sistema real según la especificación del proyecto.
 
 **Es un prototipo:** usa datos de ejemplo, guarda los cambios solo en el navegador (localStorage) y simula el envío de correos e invitaciones. No tiene servidor, base de datos ni inicio de sesión real.
 
